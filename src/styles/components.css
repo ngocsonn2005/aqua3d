@@ -1,0 +1,370 @@
+/* ==========================================================================
+   Reusable UI Components — Surfaces, Buttons, Telemetry Pills, Tabs, Cards
+   ========================================================================== */
+
+/* 1. Surfaces */
+.surface-panel {
+  background: var(--p-panel);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-panel);
+}
+
+.surface-card {
+  background: var(--p-card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+
+.surface-divider {
+  height: 1px;
+  background: var(--line);
+  width: 100%;
+}
+
+/* 2. Icon Sizing */
+.ui-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  stroke-width: 1.85;
+}
+
+.ui-icon-sm {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  stroke-width: 2;
+}
+
+/* 3. Strict Button System (Primary, Secondary, Icon, Danger) */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--btn-h);
+  padding: 0 var(--s-3);
+  border-radius: var(--r-sm);
+  font-size: var(--t-label);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  transition:
+    transform var(--m-in) var(--ease),
+    background-color var(--m-in) var(--ease),
+    border-color var(--m-in) var(--ease),
+    color var(--m-in) var(--ease);
+}
+
+.btn--sm {
+  min-height: 30px;
+  padding: 0 var(--s-2);
+  font-size: var(--t-micro);
+}
+
+.btn--lg {
+  min-height: var(--btn-h-lg);
+  padding: 0 var(--s-4);
+  font-size: var(--t-body);
+}
+
+.btn--icon {
+  width: var(--btn-h);
+  min-width: var(--btn-h);
+  padding: 0;
+}
+
+.btn--primary {
+  background: var(--p-accent);
+  color: var(--p-accent-ink);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.btn--secondary {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--p-ink);
+  border-color: var(--line);
+}
+
+.btn--secondary.is-active,
+.btn--secondary.is-active:hover,
+.btn--secondary[aria-pressed="true"] {
+  background: rgba(56, 189, 248, 0.24);
+  border-color: var(--line-accent);
+  color: #f0f9ff;
+}
+
+.btn--danger {
+  background: var(--st-danger-bg);
+  color: #fecdd3;
+  border-color: var(--st-danger-bd);
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--p-muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    transform: translateY(-1px);
+  }
+  .btn--primary:hover {
+    background: #7cc9fd;
+  }
+  .btn--secondary:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: var(--line-strong);
+  }
+  .btn--danger:hover {
+    background: rgba(244, 63, 94, 0.28);
+  }
+  .btn--ghost:hover {
+    color: var(--p-ink);
+    background: rgba(255, 255, 255, 0.06);
+  }
+}
+
+.btn:active {
+  transform: translateY(1px) scale(0.985);
+  transition-duration: var(--m-press);
+}
+
+/* Segmented Speed & Theme Controls */
+.segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: rgba(0, 0, 0, 0.34);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+}
+
+.segmented__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: var(--t-micro);
+  font-weight: 600;
+  color: var(--p-muted);
+  transition: background-color var(--m-in) var(--ease), color var(--m-in) var(--ease);
+}
+
+.segmented__btn:hover {
+  color: var(--p-ink);
+}
+
+.segmented__btn.active,
+.segmented__btn[aria-pressed="true"] {
+  background: rgba(90, 185, 252, 0.22);
+  color: #e0f2fe;
+  box-shadow: inset 0 0 0 1px rgba(90, 185, 252, 0.35);
+}
+
+/* 4. Telemetry Status Badges & Pills */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  font-size: var(--t-micro);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: currentColor;
+}
+
+.status-good {
+  color: var(--st-good);
+  background: var(--st-good-bg);
+  border-color: var(--st-good-bd);
+}
+
+.status-warn {
+  color: var(--st-warn);
+  background: var(--st-warn-bg);
+  border-color: var(--st-warn-bd);
+}
+
+.status-danger {
+  color: var(--st-danger);
+  background: var(--st-danger-bg);
+  border-color: var(--st-danger-bd);
+  animation: pulseDanger 1.8s infinite;
+}
+
+@keyframes pulseDanger {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.3); }
+  50% { box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.14); }
+}
+
+.badge-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  font-size: var(--t-micro);
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+/* 5. Sliding Tab Navigation (Pro Panel) */
+.tabs-bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  padding: 6px;
+  background: rgba(0, 0, 0, 0.28);
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+
+.tabs-indicator {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  height: calc(100% - 12px);
+  width: calc((100% - 12px - 16px) / 5);
+  background: rgba(90, 185, 252, 0.16);
+  border: 1px solid var(--line-accent);
+  border-radius: var(--r-sm);
+  pointer-events: none;
+  transition: transform var(--m-slide) var(--ease);
+}
+
+.tab-btn {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 7px 4px;
+  border-radius: var(--r-sm);
+  font-size: var(--t-micro);
+  font-weight: 600;
+  color: var(--p-muted);
+  transition: color var(--m-in) var(--ease);
+}
+
+.tab-btn:hover {
+  color: var(--p-ink);
+}
+
+.tab-btn.active {
+  color: #e0f2fe;
+}
+
+/* 6. Inputs & Range Sliders */
+.select-field {
+  width: 100%;
+  height: var(--btn-h);
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line);
+  font-size: var(--t-label);
+  color: var(--p-ink);
+  cursor: pointer;
+  outline: none;
+  transition: border-color var(--m-in) var(--ease);
+}
+
+.select-field:hover {
+  border-color: var(--line-strong);
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 5px;
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: var(--r-pill);
+  outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--p-accent);
+  border: 2px solid #f0f9ff;
+  cursor: pointer;
+  box-shadow: 0 0 10px rgba(90, 185, 252, 0.55);
+  transition: transform var(--m-in) var(--ease);
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+/* 7. Progress Bars */
+.progress-track {
+  width: 100%;
+  height: 6px;
+  background: rgba(148, 163, 184, 0.16);
+  border-radius: var(--r-pill);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: var(--p-accent);
+  transition: width 0.35s var(--ease), background-color 0.35s ease;
+}
+
+/* 8. Interactive Cards (Roster & Shop) */
+.interactive-card {
+  background: var(--p-card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  transition:
+    transform var(--m-in) var(--ease),
+    border-color var(--m-in) var(--ease),
+    background-color var(--m-in) var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .interactive-card:hover {
+    transform: translateY(-2px);
+    background: var(--p-card-hover);
+    border-color: var(--line-strong);
+  }
+}
+
+.interactive-card.is-selected {
+  border-color: var(--line-accent);
+  background: rgba(90, 185, 252, 0.12);
+}
+
+.coin-pop {
+  animation: coinPop 0.45s var(--ease);
+}
+
+@keyframes coinPop {
+  50% { transform: scale(1.16); }
+}

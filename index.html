@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Aquarium Pro 3D — Mô phỏng Bể Cá &amp; Hệ Sinh Thái Nước Ngọt</title>
+  <meta name="description" content="Trình mô phỏng hồ thủy sinh 3D thời gian thực với chu trình Nitơ, chuẩn đoán bệnh cá, sinh sản vòng đời và cửa hàng 9 loài cá cảnh.">
+  <meta name="theme-color" content="#070b12">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Aquarium Pro 3D">
+  <link rel="apple-touch-icon" href="assets/favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Fonts: Be Vietnam Pro & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+  <!-- Tailwind Utilities + Design System Styles -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="src/styles/tokens.css">
+  <link rel="stylesheet" href="src/styles/base.css">
+  <link rel="stylesheet" href="src/styles/components.css">
+  <link rel="stylesheet" href="src/styles/layout.css">
+
+  <!-- Three.js r128 & OrbitControls -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <!-- Application Modules (ordered dependency chain) -->
+  <script defer src="src/js/config/tankConfig.js"></script>
+  <script defer src="src/js/config/speciesConfig.js"></script>
+  <script defer src="src/js/config/aquascapeConfig.js"></script>
+  <script defer src="src/js/core/state.js"></script>
+  <script defer src="src/js/core/events.js"></script>
+  <script defer src="src/js/core/audio.js"></script>
+  <script defer src="src/js/three/textures.js"></script>
+  <script defer src="src/js/three/fishGeometry.js"></script>
+  <script defer src="src/js/three/roomScene.js"></script>
+  <script defer src="src/js/three/aquascapeManager.js"></script>
+  <script defer src="src/js/three/sceneBuilder.js"></script>
+  <script defer src="src/js/simulation/fishBehavior.js"></script>
+  <script defer src="src/js/simulation/cleanupCrew.js"></script>
+  <script defer src="src/js/simulation/ecosystem.js"></script>
+  <script defer src="src/js/simulation/autoCare.js"></script>
+  <script defer src="src/js/simulation/lifeCycle.js"></script>
+  <script defer src="src/js/simulation/economy.js"></script>
+  <script defer src="src/js/simulation/challenges.js"></script>
+  <script defer src="src/js/ui/chart.js"></script>
+  <script defer src="src/js/ui/shopModal.js"></script>
+  <script defer src="src/js/ui/panelRenderer.js"></script>
+  <script defer src="src/js/ui/bindings.js"></script>
+  <script defer src="src/js/main.js"></script>
+</head>
+<body>
+  <!-- WebGL 3D Aquarium Viewport -->
+  <div id="canvas-container" aria-label="Không gian hồ cá 3D tương tác"></div>
+
+  <!-- UI Workspace Overlay -->
+  <div id="ui-shell">
+
+    <!-- =================================================================== -->
+    <!-- ROW 1: TOP TELEMETRY HUD                                            -->
+    <!-- =================================================================== -->
+    <header id="top-hud">
+      <!-- Left: Brand + Clock + Simulation Speed -->
+      <div class="hud-group surface-panel">
+        <div class="hud-brand">
+          <div class="hud-brand__mark" aria-hidden="true">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/>
+              <path d="M18 12v.5"/>
+              <path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/>
+            </svg>
+          </div>
+          <div>
+            <div class="hud-brand__title">Aquarium Pro 3D</div>
+            <div id="sim-clock" class="hud-brand__clock t-num">Ngày 1 • 08:00</div>
+          </div>
+        </div>
+
+        <div class="hud-sep hidden sm:block" aria-hidden="true"></div>
+
+        <div class="segmented" role="group" aria-label="Tốc độ mô phỏng">
+          <button data-speed="0" class="speed-btn segmented__btn" type="button" title="Tạm dừng (Phím Space)" aria-label="Tạm dừng">
+            <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="6" y="4" width="4" height="16"/>
+              <rect x="14" y="4" width="4" height="16"/>
+            </svg>
+          </button>
+          <button data-speed="1" class="speed-btn segmented__btn active" type="button">1x</button>
+          <button data-speed="5" class="speed-btn segmented__btn" type="button">5x</button>
+          <button data-speed="20" class="speed-btn segmented__btn" type="button">20x</button>
+        </div>
+      </div>
+
+      <!-- Center: Real-time Water Chemistry Strip -->
+      <div class="hud-telemetry surface-panel custom-scroll" aria-label="Chỉ số nước cốt lõi">
+        <div id="hud-temp" class="status-pill status-good" title="Nhiệt độ nước (Chuẩn: 24–27°C)">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="opacity-75">Nhiệt</span>
+          <span id="val-temp" class="t-num">25.6°C</span>
+        </div>
+        <div id="hud-ph" class="status-pill status-good" title="Độ pH (Chuẩn: 6.8–7.6)">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="opacity-75">pH</span>
+          <span id="val-ph" class="t-num">7.2</span>
+        </div>
+        <div id="hud-nh3" class="status-pill status-good" title="Amoniac NH₃ (An toàn: 0 mg/L)">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="opacity-75">NH₃</span>
+          <span id="val-nh3" class="t-num">0.00</span>
+        </div>
+        <div id="hud-no2" class="status-pill status-good" title="Nitrit NO₂ (An toàn: 0 mg/L)">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="opacity-75">NO₂</span>
+          <span id="val-no2" class="t-num">0.00</span>
+        </div>
+        <div id="hud-no3" class="status-pill status-good" title="Nitrat NO₃ (Chuẩn: <25 mg/L)">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="opacity-75">NO₃</span>
+          <span id="val-no3" class="t-num">5</span>
+        </div>
+        <div id="hud-do" class="status-pill status-good" title="Oxy hòa tan DO (Chuẩn: >6.5 mg/L)">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="opacity-75">O₂</span>
+          <span id="val-do" class="t-num">8.1</span>
+        </div>
+        <div id="hud-health" class="status-pill status-good" title="Sức khỏe trung bình đàn cá">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="opacity-75">HP</span>
+          <span id="val-health" class="t-num">100%</span>
+        </div>
+      </div>
+
+      <!-- Right: Auto-Care, Audio, Coins, Alerts & Panel Toggle -->
+      <div class="hud-actions">
+        <button id="hud-auto-badge" type="button" class="btn btn--secondary is-active hidden md:inline-flex" aria-pressed="true" title="Bật/Tắt chế độ Tự động duy trì bể cá">
+          <span class="status-dot text-emerald-400" aria-hidden="true"></span>
+          <span>Tự động: BẬT</span>
+        </button>
+
+        <button id="btn-audio-toggle" type="button" class="btn btn--secondary inline-flex" aria-pressed="false" title="Bật âm thanh thư giãn (Sủi bọt &amp; Nước lọc)">
+          <svg id="audio-icon-off" class="ui-icon-sm text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="22" y1="9" x2="16" y2="15"/>
+            <line x1="16" y1="9" x2="22" y2="15"/>
+          </svg>
+          <svg id="audio-icon-on" class="ui-icon-sm text-sky-300 is-hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <span id="audio-toggle-label" class="hidden sm:inline">Âm: TẮT</span>
+        </button>
+
+        <button id="btn-music-toggle" type="button" class="btn btn--secondary inline-flex" aria-pressed="false" title="Bật nhạc nền thư giãn">
+          <svg class="ui-icon-sm text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"/>
+            <circle cx="6" cy="18" r="3"/>
+            <circle cx="18" cy="16" r="3"/>
+          </svg>
+          <span id="music-toggle-label" class="hidden sm:inline">Nhạc: TẮT</span>
+        </button>
+
+        <button id="btn-open-shop-hud" type="button" class="coin-chip surface-panel hover:brightness-110 transition-all" title="Mở Cửa hàng thủy sinh">
+          <svg class="ui-icon-sm text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="8"/>
+            <path d="M12 8v8"/>
+            <path d="M9.5 10.5c0-1.1 1.12-2 2.5-2s2.5.9 2.5 2-1.12 1.5-2.5 1.5-2.5.4-2.5 1.5 1.12 2 2.5 2 2.5-.9 2.5-2"/>
+          </svg>
+          <span id="hud-coin-val" class="t-num">150</span>
+        </button>
+
+        <button id="btn-alerts" type="button" class="btn btn--secondary btn--icon surface-panel relative" title="Cảnh báo hệ sinh thái" aria-label="Cảnh báo hệ sinh thái" aria-expanded="false">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+          </svg>
+          <span id="alert-badge" class="alert-badge-count is-hidden">0</span>
+        </button>
+
+        <button id="btn-help-modal" type="button" class="btn btn--secondary btn--icon surface-panel font-bold text-sky-300" title="Hướng dẫn nhanh &amp; Phím tắt (?)" aria-label="Hướng dẫn nhanh">
+          ?
+        </button>
+
+        <button id="btn-install-pwa" type="button" class="btn btn--secondary surface-panel is-hidden" title="Cài đặt ứng dụng Aquarium Pro 3D">
+          Cài App
+        </button>
+
+        <button id="btn-toggle-panel" type="button" class="btn btn--secondary surface-panel" aria-expanded="true" aria-controls="pro-panel">
+          <svg class="ui-icon text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="18" height="18" x="3" y="3" rx="2"/>
+            <path d="M15 3v18"/>
+          </svg>
+          <span id="panel-toggle-label" class="hidden sm:inline">Bảng quản lý</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- ROW 2: WORKSPACE MIDDLE (LEFT RAIL + RIGHT PRO DRAWER)              -->
+    <!-- =================================================================== -->
+    <div id="workspace-middle">
+
+      <!-- Left Column: Lifecycle Card + Floating Fish Medical Card -->
+      <div id="left-rail">
+
+        <!-- Ecosystem & Lifecycle Card -->
+        <section id="life-card" class="surface-panel" aria-label="Quản lý vòng đời và lưu hồ">
+          <div class="life-card__head">
+            <div class="life-card__title">
+              <svg class="ui-icon-sm text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v4"/>
+                <path d="m16.2 7.8 2.9-2.9"/>
+                <path d="M18 12h4"/>
+                <path d="m16.2 16.2 2.9 2.9"/>
+                <path d="M12 18v4"/>
+                <path d="m4.9 19.1 2.9-2.9"/>
+                <path d="M2 12h4"/>
+                <path d="m4.9 4.9 2.9 2.9"/>
+              </svg>
+              <span>Vòng đời &amp; Hồ cá</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="badge-tag bg-amber-500/15 border-amber-400/30 text-amber-200 t-num" title="Số xu hiện có">
+                <span id="eco-coin">150</span> xu
+              </span>
+              <button id="btn-collapse-life" type="button" class="btn btn--ghost btn--sm" aria-label="Thu gọn thẻ vòng đời" aria-expanded="true" title="Thu gọn / Mở rộng">
+                <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m18 15-6-6-6 6"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="life-card__body">
+            <div class="life-metrics">
+              <div class="life-metric">
+                <span class="life-metric__label">Trứng</span>
+                <span id="lf-egg" class="life-metric__val t-num">0</span>
+              </div>
+              <div class="life-metric">
+                <span class="life-metric__label">Cá con</span>
+                <span id="lf-fry" class="life-metric__val t-num">0</span>
+              </div>
+              <div class="life-metric">
+                <span class="life-metric__label">Cá lớn</span>
+                <span id="lf-adult" class="life-metric__val t-num">18</span>
+              </div>
+              <div class="life-metric">
+                <span class="life-metric__label">Thế hệ</span>
+                <span id="lf-gen" class="life-metric__val t-num">1</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between px-0.5">
+              <span class="text-[11px] text-slate-400">Hạng:</span>
+              <span id="life-rank-label" class="text-[11px] font-semibold text-slate-300">Tân binh Hồ cá</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1">
+              <button data-save-slot="1" type="button" class="btn btn--secondary btn--sm is-active">Hồ #1</button>
+              <button data-save-slot="2" type="button" class="btn btn--secondary btn--sm">Hồ #2</button>
+              <button data-save-slot="3" type="button" class="btn btn--secondary btn--sm">Hồ #3</button>
+            </div>
+
+            <div class="life-actions">
+              <button id="lf-breed" type="button" class="btn btn--secondary btn--sm" title="Ghép cặp sinh sản">Sinh sản</button>
+              <button id="lf-save" type="button" class="btn btn--secondary btn--sm" title="Lưu trạng thái vào Slot đang chọn">Lưu hồ</button>
+              <button id="lf-load" type="button" class="btn btn--secondary btn--sm" title="Tải hồ từ Slot đang chọn">Tải hồ</button>
+            </div>
+
+            <div class="life-actions-secondary">
+              <button id="shop-btn" type="button" class="btn btn--secondary btn--sm">
+                <svg class="ui-icon-sm text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="8" cy="21" r="1"/>
+                  <circle cx="19" cy="21" r="1"/>
+                  <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+                </svg>
+                <span>Cửa hàng</span>
+              </button>
+              <button id="hunt-btn" type="button" class="btn btn--secondary btn--sm is-active" aria-pressed="true">Săn mồi: BẬT</button>
+            </div>
+
+            <button id="btn-auto-maintain" type="button" class="btn btn--secondary btn--sm is-active w-full" aria-pressed="true" title="Tự động cho ăn, lọc nước, trị bệnh và duy trì bể khỏe mạnh">
+              Tự động duy trì: BẬT
+            </button>
+          </div>
+        </section>
+
+        <!-- Fish Medical Inspector Card (visible when following a fish) -->
+        <section id="fish-profile-card" class="surface-panel card-hidden" aria-label="Hồ sơ cá đang theo dõi">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-sky-400 shrink-0" aria-hidden="true"></span>
+                <h3 id="prof-name" class="text-sm font-bold text-slate-100 truncate">Betta #1</h3>
+                <button id="btn-fav-fish" type="button" class="btn btn--secondary btn--sm px-1.5" title="Đánh dấu cá yêu thích">☆</button>
+                <button id="btn-rename-fish" type="button" class="btn btn--ghost btn--sm px-1.5" title="Đổi tên cá">✎</button>
+                <span id="prof-status-badge" class="badge-tag status-good shrink-0">Khỏe mạnh</span>
+              </div>
+              <div id="prof-rename-row" class="flex gap-1.5 mt-1.5 is-hidden">
+                <input id="prof-rename-input" type="text" maxlength="24" placeholder="Nhập tên cá..." class="select-field h-7 text-xs flex-1">
+                <button id="btn-rename-save" type="button" class="btn btn--primary btn--sm">Lưu</button>
+              </div>
+              <div id="prof-species" class="text-xs text-slate-400 truncate mt-0.5">Cá Betta Đuôi Tưa (Crowntail)</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button id="btn-prev-fish" type="button" class="btn btn--secondary btn--sm" title="Cá trước" aria-label="Cá trước">
+                <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m15 18-6-6 6-6"/>
+                </svg>
+              </button>
+              <button id="btn-next-fish" type="button" class="btn btn--secondary btn--sm" title="Cá sau" aria-label="Cá sau">
+                <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m9 18 6-6-6-6"/>
+                </svg>
+              </button>
+              <button id="btn-exit-follow" type="button" class="btn btn--danger btn--sm" title="Thoát cận cảnh" aria-label="Thoát cận cảnh">
+                <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="vitals-grid">
+            <div class="vital-box">
+              <div class="text-[11px] text-slate-400">Máu (HP)</div>
+              <div id="prof-hp" class="text-xs font-bold text-emerald-300 mt-0.5 t-num">100%</div>
+            </div>
+            <div class="vital-box">
+              <div class="text-[11px] text-slate-400">Độ đói</div>
+              <div id="prof-hunger" class="text-xs font-bold text-amber-300 mt-0.5 t-num">18%</div>
+            </div>
+            <div class="vital-box">
+              <div class="text-[11px] text-slate-400">Stress</div>
+              <div id="prof-stress" class="text-xs font-bold text-sky-300 mt-0.5 t-num">5%</div>
+            </div>
+          </div>
+
+          <div id="prof-symptom" class="surface-card px-2.5 py-2 text-xs text-slate-300 leading-snug">
+            Hành vi bình thường, vảy bóng mượt.
+          </div>
+
+          <div class="space-y-2 pt-2 border-t border-white/10">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-400">Tập tính hiện tại</span>
+              <span id="prof-behavior" class="font-semibold text-sky-300">Bơi thường</span>
+            </div>
+            <div class="behavior-grid">
+              <button data-act="eating" type="button" class="act-btn btn btn--secondary btn--sm" title="Thả mồi &amp; đớp ăn">Ăn</button>
+              <button data-act="diving" type="button" class="act-btn btn btn--secondary btn--sm" title="Chúi đầu lặn sâu">Lặn</button>
+              <button data-act="fast" type="button" class="act-btn btn btn--secondary btn--sm" title="Bứt tốc bơi nhanh">Nhanh</button>
+              <button data-act="slow" type="button" class="act-btn btn btn--secondary btn--sm" title="Bơi chậm thư thả">Chậm</button>
+              <button data-act="thrashing" type="button" class="act-btn btn btn--secondary btn--sm" title="Quẫy mạnh zic-zac">Quẫy</button>
+              <button data-act="lethargic" type="button" class="act-btn btn btn--secondary btn--sm" title="Bơi lờ đờ nghiêng thân">Lờ đờ</button>
+              <button data-act="flaring" type="button" class="act-btn btn btn--secondary btn--sm" title="Kè vây lãnh thổ">Kè vây</button>
+              <button data-act="dead" type="button" class="act-btn btn btn--danger btn--sm" title="Lật ngửa chết / Hồi sinh">Chết</button>
+            </div>
+            <button id="btn-scoop-this-fish" type="button" class="is-hidden w-full btn btn--danger">
+              Vớt chú cá này ra khỏi bể
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Drawer: 4-Tab Management Panel -->
+      <aside id="pro-panel" class="surface-panel" aria-label="Bảng quản lý chuyên gia">
+        <!-- Tabs Bar with Sliding Indicator -->
+        <div class="tabs-bar" role="tablist" aria-label="Danh mục quản lý">
+          <div id="tabs-indicator" class="tabs-indicator" aria-hidden="true"></div>
+          <button data-tab="stats" data-tab-index="0" role="tab" aria-selected="true" type="button" class="tab-btn active">
+            <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 3v18h18"/>
+              <path d="m19 9-5 5-4-4-3 3"/>
+            </svg>
+            <span>Chỉ số</span>
+          </button>
+          <button data-tab="equip" data-tab-index="1" role="tab" aria-selected="false" type="button" class="tab-btn">
+            <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <span>Thiết bị</span>
+          </button>
+          <button data-tab="fish" data-tab-index="2" role="tab" aria-selected="false" type="button" class="tab-btn">
+            <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+              <path d="M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08c.82.82 2.13.85 3 .07l2.07-1.9a2.82 2.82 0 0 1 3.79 0l2.96 2.66"/>
+            </svg>
+            <span>Bác sĩ</span>
+          </button>
+          <button data-tab="setup" data-tab-index="3" role="tab" aria-selected="false" type="button" class="tab-btn">
+            <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+              <line x1="12" y1="22.08" x2="12" y2="12"/>
+            </svg>
+            <span>Setup bể</span>
+          </button>
+          <button data-tab="log" data-tab-index="4" role="tab" aria-selected="false" type="button" class="tab-btn">
+            <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+            </svg>
+            <span>Nhật ký</span>
+          </button>
+        </div>
+
+        <!-- Tab Panels -->
+        <div class="panel-scroll custom-scroll">
+
+          <!-- TAB 1: TELEMETRY & REALTIME CHART -->
+          <section id="tab-stats" class="tab-content space-y-3" role="tabpanel">
+            <div class="surface-card panel-section flex-row items-center justify-between">
+              <div>
+                <div class="text-xs text-slate-400 font-medium">Điểm chất lượng sinh thái</div>
+                <div class="flex items-baseline gap-2 mt-1">
+                  <span id="eco-score" class="text-2xl font-bold text-emerald-400 t-num">98</span>
+                  <span class="text-xs text-slate-400">/ 100</span>
+                  <span id="eco-grade" class="badge-tag status-good">Tuyệt vời</span>
+                </div>
+              </div>
+              <div id="eco-icon" class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-300 font-bold text-sm t-num">
+                A+
+              </div>
+            </div>
+
+            <div class="surface-card panel-section">
+              <div class="section-heading">
+                <span>Biến động sinh hóa (Realtime)</span>
+                <div class="flex items-center gap-2.5 text-[11px] font-medium">
+                  <span class="text-amber-300">● °C</span>
+                  <span class="text-rose-400">● NH₃</span>
+                  <span class="text-emerald-400">● NO₃</span>
+                </div>
+              </div>
+              <canvas id="telemetry-chart" class="telemetry-chart-canvas"></canvas>
+            </div>
+
+            <div class="metrics-grid">
+              <div class="metric-cell">
+                <div class="metric-cell__head"><span>Nhiệt độ</span><span>24–27°C</span></div>
+                <div id="stat-temp" class="metric-cell__val t-num">25.6 °C</div>
+              </div>
+              <div class="metric-cell">
+                <div class="metric-cell__head"><span>Độ pH</span><span>6.8–7.6</span></div>
+                <div id="stat-ph" class="metric-cell__val t-num">7.22</div>
+              </div>
+              <div class="metric-cell">
+                <div class="metric-cell__head"><span>Amoniac NH₃</span><span>0 mg/L</span></div>
+                <div id="stat-nh3" class="metric-cell__val text-emerald-300 t-num">0.00 mg/L</div>
+              </div>
+              <div class="metric-cell">
+                <div class="metric-cell__head"><span>Nitrit NO₂</span><span>0 mg/L</span></div>
+                <div id="stat-no2" class="metric-cell__val text-emerald-300 t-num">0.00 mg/L</div>
+              </div>
+              <div class="metric-cell">
+                <div class="metric-cell__head"><span>Nitrat NO₃</span><span>&lt;25 mg/L</span></div>
+                <div id="stat-no3" class="metric-cell__val text-emerald-300 t-num">5.0 mg/L</div>
+              </div>
+              <div class="metric-cell">
+                <div class="metric-cell__head"><span>Oxy hòa tan</span><span>&gt;6.5 mg/L</span></div>
+                <div id="stat-do" class="metric-cell__val text-sky-300 t-num">8.1 mg/L</div>
+              </div>
+              <div class="metric-cell">
+                <div class="metric-cell__head"><span>Tảo rêu / Đục</span><span>&lt;20%</span></div>
+                <div id="stat-algae" class="metric-cell__val t-num">4%</div>
+              </div>
+              <div class="metric-cell">
+                <div class="metric-cell__head"><span>Muối hột</span><span>0–3 g/L</span></div>
+                <div id="stat-salt" class="metric-cell__val text-sky-200 t-num">0.0 g/L</div>
+              </div>
+              <div class="metric-cell col-span-2">
+                <div class="metric-cell__head"><span>CO₂ hòa tan (Quang hợp)</span><span>15–30 mg/L</span></div>
+                <div id="stat-co2" class="metric-cell__val text-emerald-300 t-num">18.0 mg/L</div>
+              </div>
+            </div>
+
+            <div class="surface-card panel-section text-xs">
+              <div class="flex justify-between items-center">
+                <span class="text-slate-300">Hệ vi sinh lọc (Nitrosomonas)</span>
+                <span id="stat-bacteria" class="font-bold text-emerald-300 t-num">92%</span>
+              </div>
+              <div class="progress-track">
+                <div id="bar-bacteria" class="progress-fill bg-emerald-400" style="width:92%"></div>
+              </div>
+              <div id="active-meds-row" class="pt-1 flex flex-wrap gap-1.5 is-hidden"></div>
+            </div>
+
+            <div class="surface-card panel-section text-xs">
+              <div class="section-heading">
+                <span class="text-sky-300">Thống kê &amp; Phả hệ đàn cá</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 text-center">
+                <div class="vital-box">
+                  <div class="text-[11px] text-slate-400">Cá nở</div>
+                  <div id="stat-total-born" class="text-xs font-bold text-emerald-300 t-num mt-0.5">0</div>
+                </div>
+                <div class="vital-box">
+                  <div class="text-[11px] text-slate-400">Xu tích lũy</div>
+                  <div id="stat-total-coins" class="text-xs font-bold text-amber-300 t-num mt-0.5">0</div>
+                </div>
+                <div class="vital-box">
+                  <div class="text-[11px] text-slate-400">Lần cho ăn</div>
+                  <div id="stat-total-feedings" class="text-xs font-bold text-sky-300 t-num mt-0.5">0</div>
+                </div>
+              </div>
+              <div id="stat-species-dist" class="flex flex-wrap gap-1 pt-0.5"></div>
+              <div id="stat-lineage-list" class="space-y-1 max-h-24 overflow-y-auto custom-scroll text-[11px] text-slate-300">
+                <div class="text-slate-500">Chưa có lứa cá con nào nở.</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 2: EQUIPMENT & WATER MAINTENANCE -->
+          <section id="tab-equip" class="tab-content is-hidden space-y-3" role="tabpanel">
+            <div class="surface-card panel-section">
+              <div class="section-heading">
+                <span>Hệ thống Tự động duy trì (Autopilot)</span>
+                <button id="toggle-auto-equip" type="button" class="badge-tag status-good cursor-pointer">ĐANG BẬT</button>
+              </div>
+              <p class="text-[11px] text-slate-400 leading-snug">
+                Tự động thả cám, thay nước khi NH₃/NO₃ tăng, vệ sinh lọc, cạo rêu, cân bằng pH và điều trị bệnh cho đàn cá.
+              </p>
+            </div>
+
+            <div class="surface-card panel-section">
+              <div class="section-heading">
+                <div class="flex items-center gap-2">
+                  <span id="heater-led-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                  <span>Thanh sưởi tự động</span>
+                </div>
+                <button id="toggle-heater" type="button" class="badge-tag status-good cursor-pointer">ĐANG BẬT</button>
+              </div>
+              <div class="space-y-1.5">
+                <div class="flex justify-between text-xs">
+                  <span class="text-slate-400">Nhiệt độ cài đặt (Phòng: 21°C)</span>
+                  <span id="target-temp-label" class="font-bold text-sky-300 t-num">26.0°C</span>
+                </div>
+                <input id="slider-target-temp" type="range" min="20" max="32" step="0.5" value="26" aria-label="Nhiệt độ sưởi mục tiêu">
+                <div class="flex justify-between text-[11px] text-slate-400 t-num">
+                  <span>20°C</span><span>26°C Chuẩn</span><span>30°C Trị nấm</span><span>32°C</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="surface-card panel-section">
+              <div class="section-heading">
+                <div class="flex items-center gap-2">
+                  <span id="filter-led-dot" class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                  <span>Máy lọc vi sinh góc bể</span>
+                </div>
+                <button id="toggle-filter" type="button" class="badge-tag status-good cursor-pointer">ĐANG CHẠY</button>
+              </div>
+              <div class="space-y-1.5">
+                <div class="flex justify-between text-xs">
+                  <span class="text-slate-400">Độ sạch vật liệu lọc</span>
+                  <span id="filter-clean-label" class="font-bold text-emerald-300 t-num">95%</span>
+                </div>
+                <div class="progress-track">
+                  <div id="bar-filter-clean" class="progress-fill bg-sky-400" style="width:95%"></div>
+                </div>
+              </div>
+              <button id="btn-clean-filter" type="button" class="btn btn--secondary w-full">
+                Vệ sinh bông lọc (Giữ vi sinh)
+              </button>
+            </div>
+
+            <div class="surface-card panel-section">
+              <div class="section-heading">
+                <span>Máy sủi Oxy</span>
+                <button id="toggle-oxygen" type="button" class="badge-tag status-good cursor-pointer">ĐANG BẬT</button>
+              </div>
+              <div class="section-heading">
+                <span>Bình CO₂ thủy sinh</span>
+                <button id="toggle-co2" type="button" class="badge-tag status-good cursor-pointer">ĐANG BẬT</button>
+              </div>
+              <div class="surface-divider"></div>
+              <div class="section-heading">
+                <span>Đèn LED chiếu sáng bể cá</span>
+                <button id="toggle-tank-light" type="button" class="badge-tag status-good cursor-pointer">ĐANG BẬT</button>
+              </div>
+              <div class="space-y-2">
+                <div class="text-xs text-slate-400">Không khí ánh sáng (Ngày / Chiều / Đêm)</div>
+                <div class="segmented w-full grid grid-cols-4">
+                  <button data-theme="day" type="button" class="theme-btn segmented__btn active">Ngày</button>
+                  <button data-theme="sunset" type="button" class="theme-btn segmented__btn">Chiều</button>
+                  <button data-theme="night" type="button" class="theme-btn segmented__btn">Đêm</button>
+                  <button data-theme="off" type="button" class="theme-btn segmented__btn">Tắt</button>
+                </div>
+                <button id="toggle-auto-daynight" type="button" class="btn btn--secondary btn--sm w-full" aria-pressed="false">
+                  Chu kỳ Ngày/Đêm: TẮT
+                </button>
+              </div>
+              <div class="surface-divider"></div>
+              <div class="space-y-2">
+                <div class="flex justify-between text-xs">
+                  <span class="text-slate-400">Màu đèn WRGB</span>
+                  <input id="input-light-custom-color" type="color" value="#e6fbff" title="Chọn màu đèn tùy ý" class="w-6 h-5 bg-transparent border-0 cursor-pointer">
+                </div>
+                <div class="grid grid-cols-4 gap-1">
+                  <button data-light-color="natural" type="button" class="btn btn--secondary btn--sm is-active">6500K</button>
+                  <button data-light-color="wrgb" type="button" class="btn btn--secondary btn--sm">WRGB</button>
+                  <button data-light-color="actinic" type="button" class="btn btn--secondary btn--sm">Actinic</button>
+                  <button data-light-color="warm" type="button" class="btn btn--secondary btn--sm">Ấm</button>
+                </div>
+                <div class="flex justify-between text-xs pt-1">
+                  <span class="text-slate-400">Độ sáng đèn (Dimmer)</span>
+                  <span id="light-dimmer-label" class="font-bold text-sky-300 t-num">100%</span>
+                </div>
+                <input id="slider-light-dimmer" type="range" min="15" max="100" step="5" value="100" aria-label="Độ sáng đèn bể cá">
+              </div>
+            </div>
+
+            <div class="surface-card panel-section">
+              <div class="section-heading"><span>Bảo trì &amp; Xử lý nước</span></div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btn-wc-30" type="button" class="btn btn--secondary">Thay nước 30%</button>
+                <button id="btn-wc-50" type="button" class="btn btn--secondary">Thay nước 50%</button>
+                <button id="btn-scrape-algae" type="button" class="btn btn--secondary">Cạo rêu &amp; Hút cặn</button>
+                <button id="btn-add-bacteria" type="button" class="btn btn--secondary">Châm Vi sinh</button>
+              </div>
+              <button id="btn-balance-ph" type="button" class="btn btn--secondary w-full">
+                Cân bằng pH về chuẩn 7.2
+              </button>
+              <div class="surface-divider"></div>
+              <div class="section-heading"><span>Dụng cụ chăm bể 3D (Kéo tay)</span></div>
+              <div class="grid grid-cols-3 gap-1">
+                <button data-care-tool="none" type="button" class="btn btn--secondary btn--sm is-active">Tắt</button>
+                <button data-care-tool="siphon" type="button" class="btn btn--secondary btn--sm">Hút cặn</button>
+                <button data-care-tool="scraper" type="button" class="btn btn--secondary btn--sm">Gạt rêu</button>
+              </div>
+            </div>
+
+            <div class="surface-card panel-section">
+              <div class="section-heading"><span>Đồ họa &amp; Tương tác thông minh</span></div>
+              <div class="section-heading">
+                <span class="text-xs font-normal text-slate-300">Cá nhìn theo con trỏ chuột</span>
+                <button id="toggle-pointer-follow" type="button" class="badge-tag status-good cursor-pointer">ĐANG BẬT</button>
+              </div>
+              <div class="section-heading">
+                <span class="text-xs font-normal text-slate-300">Bóng đổ 3D (Shadows)</span>
+                <button id="toggle-shadows" type="button" class="badge-tag status-good cursor-pointer">ĐANG BẬT</button>
+              </div>
+              <div class="space-y-1.5">
+                <div class="text-xs text-slate-400">Chất lượng hiển thị</div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button id="btn-gfx-low" type="button" class="btn btn--secondary btn--sm">Mượt (1x)</button>
+                  <button id="btn-gfx-high" type="button" class="btn btn--secondary btn--sm is-active">Sắc nét (2x)</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 3: DOCTOR, PHARMACY & FISH ROSTER -->
+          <section id="tab-fish" class="tab-content is-hidden space-y-3" role="tabpanel">
+            <div class="surface-card panel-section">
+              <div class="section-heading">
+                <span class="text-sky-300">Chẩn đoán &amp; Phác đồ</span>
+                <span id="sick-count-pill" class="badge-tag status-good">Khỏe mạnh</span>
+              </div>
+              <div id="diagnosis-box" class="text-xs text-slate-300 leading-relaxed space-y-1">
+                Hệ sinh thái ổn định. Duy trì cho ăn vừa đủ và thay nước 30% định kỳ.
+              </div>
+            </div>
+
+            <div class="surface-card panel-section">
+              <div class="section-heading"><span>Tủ thuốc &amp; Điều trị</span></div>
+              <div class="flex flex-col gap-2">
+                <button id="btn-add-salt" type="button" class="btn btn--secondary justify-between w-full">
+                  <span>Muối hột không i-ốt (+1.0 g/L)</span>
+                  <span class="text-[11px] text-sky-300">Stress / Ich</span>
+                </button>
+                <button id="btn-add-methblue" type="button" class="btn btn--secondary justify-between w-full">
+                  <span>Đánh Xanh Methylene</span>
+                  <span class="text-[11px] text-sky-300">Đốm trắng</span>
+                </button>
+                <button id="btn-add-antibiotic" type="button" class="btn btn--secondary justify-between w-full">
+                  <span>Thuốc Kháng khuẩn</span>
+                  <span class="text-[11px] text-amber-300">Thối vây</span>
+                </button>
+              </div>
+              <p class="text-[11px] text-slate-400 leading-snug">
+                Liều muối trị nấm chuẩn: <strong class="text-slate-200">2–3 g/L</strong> kết hợp nâng sưởi lên <strong class="text-slate-200">29–30°C</strong>.
+              </p>
+            </div>
+
+            <div class="surface-card panel-section">
+              <div class="section-heading"><span class="text-rose-300">Giả lập sự cố</span></div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btn-sim-ich" type="button" class="btn btn--danger btn--sm">Tụt nhiệt &amp; Ich</button>
+                <button id="btn-sim-nh3" type="button" class="btn btn--danger btn--sm">Bùng phát NH₃</button>
+              </div>
+            </div>
+
+            <div class="surface-card panel-section">
+              <div class="section-heading">
+                <span>Thêm cá mới</span>
+                <span id="bioload-badge" class="badge-tag status-good t-num">Tải lọc: 55%</span>
+              </div>
+              <div class="flex gap-2">
+                <select id="species-select" class="select-field flex-1" aria-label="Chọn loài cá để thả">
+                  <option value="random">Ngẫu nhiên (9 loài)</option>
+                </select>
+                <button id="btn-add-fish" type="button" class="btn btn--primary shrink-0">+ Thả cá</button>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex justify-between items-center text-xs text-slate-300 px-0.5">
+                <span class="font-semibold">Đàn cá trong bể (<span id="fish-list-count" class="t-num">18</span>)</span>
+                <span class="text-[11px] text-sky-300">Nhấn để soi cận cảnh</span>
+              </div>
+              <div id="fish-roster" class="space-y-1.5"></div>
+            </div>
+          </section>
+
+          <!-- TAB 4: CUSTOM AQUASCAPE SETUP & PRESETS -->
+          <section id="tab-setup" class="tab-content is-hidden space-y-3" role="tabpanel">
+            <div class="surface-card panel-section">
+              <div class="section-heading">
+                <span class="text-sky-300">Thiết kế &amp; Sắp đặt bể 3D</span>
+              </div>
+              <button id="btn-toggle-setup-mode" type="button" class="btn btn--secondary w-full" aria-pressed="false">
+                Bật chế độ kéo thả 3D
+              </button>
+              <p class="text-[11px] text-slate-400 leading-snug">
+                Khi bật, nhấn giữ &amp; kéo trực tiếp đá, lũa, cây, san hô, đèn, lọc, sưởi, sủi Oxy ngay trong bể 3D.
+              </p>
+            </div>
+
+            <div class="surface-card panel-section">
+              <div class="section-heading">
+                <span>Bối cảnh bể cá mẫu (1 chạm)</span>
+              </div>
+              <div id="setup-preset-grid" class="grid grid-cols-2 gap-1.5">
+                <button data-preset="natural" type="button" class="btn btn--secondary btn--sm is-active">Tự nhiên</button>
+                <button data-preset="iwagumi" type="button" class="btn btn--secondary btn--sm">Đá Iwagumi</button>
+                <button data-preset="reef" type="button" class="btn btn--secondary btn--sm">Rạn San Hô</button>
+                <button data-preset="amazon" type="button" class="btn btn--secondary btn--sm">Rừng Lũa</button>
+                <button data-preset="ruins" type="button" class="btn btn--secondary btn--sm col-span-2">Thành Cổ Chìm Đáy</button>
+              </div>
+            </div>
+
+            <div class="surface-card panel-section">
+              <div class="section-heading"><span>Kích thước Bể cá</span></div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button data-tank-size="nano" type="button" class="btn btn--secondary btn--sm">Nano</button>
+                <button data-tank-size="standard" type="button" class="btn btn--secondary btn--sm is-active">Chuẩn</button>
+                <button data-tank-size="panorama" type="button" class="btn btn--secondary btn--sm">Panorama</button>
+              </div>
+              <div class="surface-divider"></div>
+              <div class="section-heading"><span>Không gian 3D ngoài bể</span></div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button data-room="living_room" type="button" class="btn btn--secondary btn--sm is-active">Phòng khách</button>
+                <button data-room="zen_patio" type="button" class="btn btn--secondary btn--sm">Vườn Zen</button>
+                <button data-room="studio" type="button" class="btn btn--secondary btn--sm">Studio</button>
+                <button data-room="none" type="button" class="btn btn--secondary btn--sm">Ẩn phòng</button>
+              </div>
+              <div class="text-[11px] text-slate-400">Thời tiết ngoài cửa sổ</div>
+              <div class="grid grid-cols-3 gap-1">
+                <button data-weather="clear" type="button" class="btn btn--secondary btn--sm is-active">Nắng ấm</button>
+                <button data-weather="rain" type="button" class="btn btn--secondary btn--sm">Mưa rơi</button>
+                <button data-weather="starry" type="button" class="btn btn--secondary btn--sm">Trời sao</button>
+              </div>
+              <div class="surface-divider"></div>
+              <div class="section-heading"><span>Nguyên liệu nền đáy</span></div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button data-substrate="sand" type="button" class="btn btn--secondary btn--sm is-active">Cát vàng</button>
+                <button data-substrate="aquasoil" type="button" class="btn btn--secondary btn--sm">Nền đen ADA</button>
+                <button data-substrate="gravel" type="button" class="btn btn--secondary btn--sm">Sỏi suối</button>
+                <button data-substrate="coral_sand" type="button" class="btn btn--secondary btn--sm">Cát san hô</button>
+              </div>
+              <div class="surface-divider"></div>
+              <div class="section-heading"><span>Phông kính sau bể</span></div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button data-backdrop="none" type="button" class="btn btn--secondary btn--sm is-active">Trong suốt</button>
+                <button data-backdrop="ocean" type="button" class="btn btn--secondary btn--sm">Đại dương</button>
+                <button data-backdrop="black" type="button" class="btn btn--secondary btn--sm">Đen mờ</button>
+                <button data-backdrop="mist" type="button" class="btn btn--secondary btn--sm">Sương mờ</button>
+              </div>
+            </div>
+
+            <div class="surface-card panel-section">
+              <div class="section-heading"><span>Chọn nhanh thiết bị để dời/đổi kiểu</span></div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button data-select-equip="filter" type="button" class="btn btn--secondary btn--sm">Máy lọc</button>
+                <button data-select-equip="heater" type="button" class="btn btn--secondary btn--sm">Thanh sưởi</button>
+                <button data-select-equip="airStone" type="button" class="btn btn--secondary btn--sm">Đầu sủi Oxy</button>
+                <button data-select-equip="lightBar" type="button" class="btn btn--secondary btn--sm">Đèn LED</button>
+              </div>
+              <button id="btn-setup-tank-light" type="button" class="btn btn--secondary btn--sm is-active w-full" aria-pressed="true">
+                Đèn bể cá: BẬT
+              </button>
+            </div>
+
+            <div class="surface-card panel-section">
+              <div class="section-heading"><span>Nặn địa hình cát đáy 3D</span></div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button data-sculpt="none" type="button" class="btn btn--secondary btn--sm is-active">Tắt cọ</button>
+                <button data-sculpt="raise" type="button" class="btn btn--secondary btn--sm">Đắp cao</button>
+                <button data-sculpt="lower" type="button" class="btn btn--secondary btn--sm">Hạ thấp</button>
+                <button data-sculpt="flatten" type="button" class="btn btn--secondary btn--sm">Làm phẳng</button>
+              </div>
+              <button id="btn-reset-sand" type="button" class="btn btn--ghost btn--sm w-full">Đặt lại nền cát mặc định</button>
+            </div>
+
+            <div class="surface-card panel-section">
+              <div class="section-heading"><span>Thêm vật thể bối cảnh mới</span></div>
+              <div class="flex gap-2">
+                <select id="setup-prop-select" class="select-field flex-1" aria-label="Chọn vật thể trang trí"></select>
+                <button id="btn-add-prop" type="button" class="btn btn--primary shrink-0">+ Thêm</button>
+              </div>
+            </div>
+
+            <div class="surface-card panel-section">
+              <div class="section-heading">
+                <span>Hiệu chỉnh vật thể đang chọn</span>
+                <span id="sel-item-cat" class="badge-tag bg-sky-500/15 border-sky-400/30 text-sky-200">Bối cảnh</span>
+              </div>
+              <div id="setup-inspector-empty" class="text-xs text-slate-400">
+                Nhấn vào một vật thể trong bể (khi bật Setup 3D) hoặc chọn từ danh sách bên dưới để di chuyển / xoay / đổi cỡ.
+              </div>
+              <div id="setup-inspector-body" class="space-y-2.5 is-hidden">
+                <div id="sel-item-name" class="text-xs font-bold text-slate-100 truncate">Đá tai mèo</div>
+                <div id="sel-equip-style-row" class="space-y-1 is-hidden">
+                  <label for="sel-equip-style" class="text-[11px] text-slate-400">Kiểu dáng thiết bị</label>
+                  <select id="sel-equip-style" class="select-field"></select>
+                </div>
+                <div class="space-y-1 text-xs">
+                  <div class="flex justify-between"><span class="text-slate-400">Trục ngang (X)</span><span id="sel-val-x" class="t-num text-sky-300">0</span></div>
+                  <input id="sel-pos-x" type="range" min="-13" max="13" step="0.2" value="0">
+                </div>
+                <div class="space-y-1 text-xs">
+                  <div class="flex justify-between"><span class="text-slate-400">Độ cao (Y)</span><span id="sel-val-y" class="t-num text-sky-300">0</span></div>
+                  <input id="sel-pos-y" type="range" min="-0.5" max="6" step="0.1" value="0">
+                </div>
+                <div class="space-y-1 text-xs">
+                  <div class="flex justify-between"><span class="text-slate-400">Chiều sâu (Z)</span><span id="sel-val-z" class="t-num text-sky-300">0</span></div>
+                  <input id="sel-pos-z" type="range" min="-6" max="6" step="0.2" value="0">
+                </div>
+                <div class="space-y-1 text-xs">
+                  <div class="flex justify-between"><span class="text-slate-400">Góc xoay (Y)</span><span id="sel-val-rot" class="t-num text-sky-300">0°</span></div>
+                  <input id="sel-rot-y" type="range" min="-180" max="180" step="5" value="0">
+                </div>
+                <div id="sel-scale-row" class="space-y-1 text-xs">
+                  <div class="flex justify-between"><span class="text-slate-400">Kích thước</span><span id="sel-val-scale" class="t-num text-sky-300">1.0x</span></div>
+                  <input id="sel-scale" type="range" min="0.4" max="3.2" step="0.05" value="1">
+                </div>
+                <div id="sel-color-row" class="flex items-center justify-between text-xs">
+                  <span class="text-slate-400">Đổi màu vật thể</span>
+                  <input id="sel-prop-color" type="color" value="#64748b" class="w-7 h-5 bg-transparent border-0 cursor-pointer" title="Chọn màu riêng cho vật thể">
+                </div>
+                <div id="sel-prop-actions" class="grid grid-cols-2 gap-2 pt-1">
+                  <button id="btn-dup-prop" type="button" class="btn btn--secondary btn--sm">Nhân bản</button>
+                  <button id="btn-del-selected" type="button" class="btn btn--danger btn--sm">Xóa vật thể</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex justify-between items-center text-xs text-slate-300 px-0.5">
+                <span class="font-semibold">Vật thể đã đặt (<span id="setup-prop-count" class="t-num">0</span>)</span>
+                <span class="text-[11px] text-sky-300">Nhấn để chọn</span>
+              </div>
+              <div id="setup-objects-list" class="space-y-1.5 max-h-48 overflow-y-auto custom-scroll"></div>
+            </div>
+
+            <div class="surface-card panel-section">
+              <div class="section-heading"><span>Chia sẻ &amp; Sao lưu Bố cục (.json)</span></div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btn-export-json" type="button" class="btn btn--secondary btn--sm">Xuất JSON</button>
+                <button id="btn-import-json" type="button" class="btn btn--secondary btn--sm">Nhập JSON</button>
+              </div>
+              <input id="input-import-json" type="file" accept="application/json,.json" class="is-hidden">
+            </div>
+          </section>
+
+          <!-- TAB 5: ACTIVITY LOG & FIELD GUIDE -->
+          <section id="tab-log" class="tab-content is-hidden space-y-3" role="tabpanel">
+            <div class="surface-card panel-section">
+              <div class="section-heading">
+                <span>Nhật ký hoạt động</span>
+                <button id="btn-clear-log" type="button" class="btn btn--ghost btn--sm">Làm mới</button>
+              </div>
+              <div id="activity-log" class="space-y-1.5 max-h-60 overflow-y-auto custom-scroll text-xs"></div>
+            </div>
+
+            <div class="surface-card panel-section text-xs text-slate-300 leading-relaxed">
+              <div class="section-heading text-sky-300"><span>Cẩm nang chăm sóc bể cá</span></div>
+              <div>
+                <strong class="text-slate-100">1. Chu trình Nitơ:</strong> Chất thải tạo <strong>NH₃</strong> (cực độc) → Vi sinh chuyển thành <strong>NO₂</strong> (độc) → <strong>NO₃</strong> (ít độc, giảm bằng thay nước 30–50%).
+              </div>
+              <div>
+                <strong class="text-slate-100">2. Trị Đốm Trắng (Ich):</strong> Bùng phát khi nước &lt;23°C. Nâng sưởi <strong>29–30°C</strong>, thêm <strong>Muối hột 2–3 g/L</strong> và đánh <strong>Xanh Methylene</strong>.
+              </div>
+              <div>
+                <strong class="text-slate-100">3. Trị Thối Vây (Fin Rot):</strong> Do NH₃/NO₃ cao. Thay nước <strong>50%</strong>, vệ sinh lọc, châm vi sinh và đánh <strong>Thuốc Kháng khuẩn</strong>.
+              </div>
+              <div>
+                <strong class="text-slate-100">4. Tương tác nhanh:</strong> Nhấp vào mặt nước để thả mồi, nhấp vào cá để soi cận cảnh, phím <span class="t-mono text-sky-300">Space</span> để tạm dừng, <span class="t-mono text-sky-300">H</span> để ẩn giao diện.
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </aside>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- ROW 3: BOTTOM QUICK DOCK                                            -->
+    <!-- =================================================================== -->
+    <div id="bottom-dock-wrap">
+      <nav id="bottom-dock" class="surface-panel" aria-label="Thao tác nhanh">
+        <select id="dock-food-type" class="select-field w-auto h-9 text-xs bg-slate-900/80" aria-label="Loại thức ăn" title="Chọn loại thức ăn cho cá">
+          <option value="floating">Cám nổi</option>
+          <option value="sinking">Chìm đáy</option>
+          <option value="artemia">Trùng huyết</option>
+        </select>
+
+        <button id="btn-quick-feed" type="button" class="btn btn--primary" title="Thả thức ăn (Phím F)">
+          <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v8"/>
+            <path d="m16 6-4 4-4-4"/>
+            <circle cx="8" cy="17" r="2"/>
+            <circle cx="15" cy="18" r="2"/>
+            <circle cx="12" cy="14" r="1.5"/>
+          </svg>
+          <span>Cho cá ăn</span>
+        </button>
+
+        <button id="btn-tap-glass" type="button" class="btn btn--secondary" title="Gõ nhẹ mặt kính">
+          <svg class="ui-icon-sm text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/>
+            <path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/>
+            <path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/>
+            <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
+          </svg>
+          <span class="hidden sm:inline">Gõ kính</span>
+        </button>
+
+        <button id="btn-scoop-dead" type="button" class="is-hidden btn btn--danger">
+          <span>Vớt cá chết (<span id="dead-count-badge" class="t-num">0</span>)</span>
+        </button>
+
+        <button id="btn-cycle-view" type="button" class="btn btn--secondary" title="Chuyển góc nhìn Camera">
+          <svg class="ui-icon-sm text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/>
+            <rect x="2" y="6" width="14" height="12" rx="2"/>
+          </svg>
+          <span id="view-label">Toàn cảnh</span>
+        </button>
+
+        <button id="btn-dock-setup" type="button" class="btn btn--secondary" aria-pressed="false" title="Bật/Tắt chế độ tự do Setup bể 3D">
+          <svg class="ui-icon-sm text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+            <line x1="12" y1="22.08" x2="12" y2="12"/>
+          </svg>
+          <span class="hidden sm:inline">Setup bể</span>
+        </button>
+
+        <button id="btn-snapshot" type="button" class="btn btn--secondary" title="Chụp ảnh bể cá 3D (Phím P)">
+          <svg class="ui-icon-sm text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+            <circle cx="12" cy="13" r="3"/>
+          </svg>
+          <span class="hidden sm:inline">Chụp ảnh</span>
+        </button>
+
+        <button id="btn-showcase" type="button" class="btn btn--secondary" aria-pressed="false" title="Chế độ Trình diễn / Màn hình chờ (Phím S)">
+          <svg class="ui-icon-sm text-violet-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+          <span class="hidden sm:inline">Trình diễn</span>
+        </button>
+
+        <button id="btn-zen-mode" type="button" class="btn btn--secondary" title="Ẩn / Hiện giao diện (Phím H)">
+          <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          <span id="zen-label" class="hidden sm:inline">Ẩn UI</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FLOATING OVERLAYS: ALERTS POPOVER, SHOP MODAL & TOAST                 -->
+  <!-- ===================================================================== -->
+  <div id="alert-popover" class="is-hidden surface-panel" role="dialog" aria-label="Cảnh báo bể cá">
+    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+      <span class="text-xs font-bold text-slate-100">Cảnh báo hệ sinh thái</span>
+      <button id="btn-close-alerts" type="button" class="btn btn--ghost btn--sm" aria-label="Đóng cảnh báo">✕</button>
+    </div>
+    <div id="alert-list" class="space-y-1.5 max-h-56 overflow-y-auto custom-scroll text-xs">
+      <div class="text-emerald-300">Mọi thông số đều đang ở mức lý tưởng!</div>
+    </div>
+  </div>
+
+  <div id="shop-modal" class="is-hidden" role="dialog" aria-modal="true" aria-labelledby="shop-modal-title"></div>
+
+  <div id="help-modal" class="is-hidden" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+    <div class="shop-dialog surface-panel max-w-xl">
+      <div class="shop-header">
+        <div>
+          <h2 id="help-modal-title" class="text-base font-bold text-slate-100">Hướng dẫn nhanh &amp; Phím tắt</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Làm chủ hệ sinh thái &amp; thiết kế bể cá 3D trong 4 bước.</p>
+        </div>
+        <button id="help-close-btn" type="button" class="btn btn--secondary btn--sm" aria-label="Đóng hướng dẫn">✕ Đóng</button>
+      </div>
+      <div class="shop-body custom-scroll text-xs text-slate-300 space-y-4">
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300">4 Bước sử dụng nhanh</h3>
+          <div class="surface-card p-3 space-y-1.5 leading-relaxed">
+            <div><strong class="text-slate-100">1. Chăm cá &amp; Thức ăn:</strong> Chọn loại mồi (<em>Cám nổi</em>, <em>Chìm đáy</em> cho Tép/Ốc, <em>Trùng huyết</em> hồi HP &amp; kích thích sinh sản) rồi bấm <strong>Cho cá ăn</strong> hoặc nhấp thẳng mặt nước.</div>
+            <div><strong class="text-slate-100">2. Setup bể 3D &amp; Nặn cát:</strong> Mở tab <strong>Setup bể</strong> để chọn 5 bối cảnh mẫu, đổi kích cỡ bể (<em>Nano/Chuẩn/Panorama</em>), nặn địa hình cát đáy hoặc kéo thả trực tiếp đá, lũa, đèn, lọc, sưởi.</div>
+            <div><strong class="text-slate-100">3. Ánh sáng &amp; Dọn bể:</strong> Bật <strong>Đèn WRGB</strong>, <strong>Bình CO₂</strong> (cây quang hợp nhả O₂), mua <strong>Tép/Ốc/Cá Tỳ Bà</strong> trong Cửa hàng, hoặc cầm <strong>Ống hút cặn / Gạt rêu 3D</strong> tự lau bể.</div>
+            <div><strong class="text-slate-100">4. Autopilot &amp; Trình diễn:</strong> Giữ <strong>Tự động: BẬT</strong> để chất lượng bể luôn ≥ 90/100, bật <strong>Nhạc nền / Âm thanh</strong> và bấm <strong>Trình diễn (S)</strong> để ngắm toàn cảnh.</div>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300">Bảng Phím tắt</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="surface-card px-3 py-2 flex justify-between"><span>Tạm dừng / Chạy</span><kbd class="t-mono text-sky-300">Space</kbd></div>
+            <div class="surface-card px-3 py-2 flex justify-between"><span>Cho cá ăn nhanh</span><kbd class="t-mono text-sky-300">F</kbd></div>
+            <div class="surface-card px-3 py-2 flex justify-between"><span>Ẩn / Hiện giao diện</span><kbd class="t-mono text-sky-300">H</kbd></div>
+            <div class="surface-card px-3 py-2 flex justify-between"><span>Chụp ảnh PNG 3D</span><kbd class="t-mono text-sky-300">P</kbd></div>
+            <div class="surface-card px-3 py-2 flex justify-between"><span>Chế độ Trình diễn</span><kbd class="t-mono text-sky-300">S</kbd></div>
+            <div class="surface-card px-3 py-2 flex justify-between"><span>Hướng dẫn / Thoát</span><kbd class="t-mono text-sky-300">? / Esc</kbd></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="setup-mode-banner" class="is-hidden surface-panel" role="status">
+    <span class="status-dot text-sky-400"></span>
+    <span>Chế độ Setup 3D: Nhấn &amp; kéo vật thể trong bể để di chuyển vị trí</span>
+    <button id="btn-exit-setup-banner" type="button" class="btn btn--primary btn--sm">Xong</button>
+  </div>
+
+  <div id="challenge-banner" class="is-hidden surface-panel fixed top-16 left-1/2 -translate-x-1/2 z-40 px-4 py-1.5 rounded-full flex items-center gap-3 text-xs font-semibold text-amber-200 border border-amber-400/40" role="status">
+    <span class="status-dot text-amber-400"></span>
+    <span id="challenge-banner-title">Thử thách</span>
+    <span id="challenge-banner-timer" class="t-mono text-sky-300">03:00</span>
+    <button id="btn-cancel-challenge" type="button" class="btn btn--danger btn--sm">Hủy</button>
+  </div>
+
+  <div id="toast" class="toast-hidden surface-panel" role="status" aria-live="polite">
+    Thông báo
+  </div>
+</body>
+</html>

@@ -1,0 +1,84 @@
+/* ==========================================================================
+   Design Tokens — Aquarium Pro 3D
+   Inspired by aerospace & oceanic telemetry UI: 92% dark neutral slate,
+   single crisp sky-blue accent (#5ab9fc), tabular numerals, 4/8 spacing scale.
+   ========================================================================== */
+
+:root {
+  /* Core Palette (Deep Oceanic Slate + Sky Blue Accent) */
+  --p-bg: #070b12;
+  --p-surface: #0e1420;
+  --p-surface-2: #141d2e;
+  --p-panel: rgba(10, 14, 23, 0.82);
+  --p-card: rgba(18, 25, 38, 0.74);
+  --p-card-hover: rgba(25, 35, 53, 0.88);
+  --p-ink: #edf2f7;
+  --p-muted: #94a3b8;
+  --p-subtle: #64748b;
+
+  /* Single Primary Accent + Action */
+  --p-accent: #5ab9fc;
+  --p-accent-strong: #0ea5e9;
+  --p-accent-ink: #04121d;
+  --p-action: #5ab9fc;
+
+  /* Semantic Telemetry Status (restrained usage only) */
+  --st-good: #34d399;
+  --st-good-bg: rgba(16, 185, 129, 0.14);
+  --st-good-bd: rgba(52, 211, 153, 0.34);
+
+  --st-warn: #fbbf24;
+  --st-warn-bg: rgba(245, 158, 11, 0.14);
+  --st-warn-bd: rgba(251, 191, 36, 0.38);
+
+  --st-danger: #fb7185;
+  --st-danger-bg: rgba(244, 63, 94, 0.18);
+  --st-danger-bd: rgba(251, 113, 133, 0.45);
+
+  /* Hairlines & Elevations */
+  --line: rgba(237, 242, 247, 0.10);
+  --line-strong: rgba(237, 242, 247, 0.20);
+  --line-accent: rgba(90, 185, 252, 0.45);
+  --shadow-panel: 0 18px 44px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.32);
+
+  /* Typography */
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --t-micro: 12px;
+  --t-label: 13px;
+  --t-body: 14px;
+  --t-lead: 15px;
+  --t-h3: 16px;
+  --t-h2: 18px;
+
+  /* 4/8 Spacing Scale */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+
+  /* Radius Scale (Consistent Soft Telemetry System) */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --r-pill: 999px;
+
+  /* Controls */
+  --btn-h: 36px;
+  --btn-h-lg: 42px;
+
+  /* Motion Curves & Durations (design-taste-frontend motion spec) */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --m-in: 150ms;
+  --m-out: 120ms;
+  --m-press: 90ms;
+  --m-panel: 240ms;
+  --m-slide: 240ms;
+}

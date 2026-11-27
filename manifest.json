@@ -1,0 +1,19 @@
+{
+  "name": "Aquarium Pro 3D — Mô phỏng Bể Cá & Hệ Sinh Thái",
+  "short_name": "Aquarium Pro 3D",
+  "description": "Trình mô phỏng hồ thủy sinh 3D thời gian thực với chu trình Nitơ, Setup 3D, đèn WRGB, CO2 và âm thanh thư giãn.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070b12",
+  "theme_color": "#070b12",
+  "icons": [
+    {
+      "src": "assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
