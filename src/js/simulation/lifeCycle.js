@@ -393,6 +393,48 @@
     }
   }
 
+  function encodeUtf8Base64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function decodeUtf8Base64(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  function exportShareCode() {
+    const payload = buildSavePayload();
+    return `AQUA3D:${encodeUtf8Base64(JSON.stringify(payload))}`;
+  }
+
+  function importShareCode(rawText) {
+    const trimmed = String(rawText || '').trim();
+    if (!trimmed) {
+      Aqua.Utils.showToast('Vui lòng dán mã chia sẻ bể cá.');
+      return false;
+    }
+    try {
+      const jsonStr = trimmed.startsWith('AQUA3D:')
+        ? decodeUtf8Base64(trimmed.slice(7).trim())
+        : trimmed;
+      const data = JSON.parse(jsonStr);
+      if (!data || !Array.isArray(data.fish)) {
+        Aqua.Utils.showToast('Mã chia sẻ bể không hợp lệ.');
+        return false;
+      }
+      applyLoadedPayload(data, 'mã chia sẻ bể');
+      return true;
+    } catch (e) {
+      Aqua.Utils.showToast('Mã bể không đúng định dạng.');
+      return false;
+    }
+  }
+
   Aqua.LifeCycle = {
     life,
     step,
@@ -402,6 +444,8 @@
     setSaveSlot,
     exportJSON,
     importJSON,
+    exportShareCode,
+    importShareCode,
     syncLifeCardUI,
     isWaterOk
   };

@@ -42,7 +42,28 @@
       Aqua.Bindings.bindUIEvents();
       animate();
       if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        const showUpdateBanner = () => {
+          const banner = document.getElementById('pwa-update-banner');
+          if (banner) banner.classList.remove('is-hidden');
+        };
+        navigator.serviceWorker.register('./sw.js').then((reg) => {
+          if (reg.waiting && navigator.serviceWorker.controller) showUpdateBanner();
+          reg.addEventListener('updatefound', () => {
+            const newWorker = reg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                showUpdateBanner();
+              }
+            });
+          });
+        }).catch(() => {});
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (refreshing) return;
+          refreshing = true;
+          showUpdateBanner();
+        });
       }
     } catch (err) {
       console.error('Lỗi khởi tạo Aquarium Pro 3D:', err);

@@ -783,6 +783,28 @@ body.zen-mode #shop-modal {
   }
 }
 
+body.telemetry-collapsed .hud-telemetry {
+  display: none !important;
+}
+
+#pwa-update-banner {
+  position: fixed;
+  bottom: 58px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 55;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 14px;
+  border-radius: var(--r-pill);
+  font-size: var(--t-label);
+  font-weight: 600;
+  color: #e0f2fe;
+  border-color: var(--line-accent);
+  max-width: calc(100vw - 16px);
+}
+
 @media (min-width: 768px) and (max-width: 960px) {
   .shop-grid {
     grid-template-columns: repeat(2, 1fr);

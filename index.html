@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Aquarium Pro 3D">
-  <link rel="apple-touch-icon" href="assets/favicon.svg">
+  <link rel="apple-touch-icon" sizes="192x192" href="assets/icon-192.png">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="manifest" href="manifest.json">
 
@@ -886,7 +886,15 @@
             </div>
 
             <div class="surface-card panel-section">
-              <div class="section-heading"><span>Chia sẻ &amp; Sao lưu Bố cục (.json)</span></div>
+              <div class="section-heading"><span>Chia sẻ &amp; Sao lưu Bố cục</span></div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btn-copy-share-code" type="button" class="btn btn--primary btn--sm">Sao chép mã bể</button>
+                <button id="btn-toggle-paste-code" type="button" class="btn btn--secondary btn--sm">Dán mã bể</button>
+              </div>
+              <div id="share-code-paste-row" class="flex gap-1.5 is-hidden">
+                <input id="input-share-code" type="text" placeholder="Dán mã AQUA3D:... vào đây" class="select-field h-8 text-xs flex-1">
+                <button id="btn-apply-share-code" type="button" class="btn btn--primary btn--sm shrink-0">Áp dụng</button>
+              </div>
               <div class="grid grid-cols-2 gap-2">
                 <button id="btn-export-json" type="button" class="btn btn--secondary btn--sm">Xuất JSON</button>
                 <button id="btn-import-json" type="button" class="btn btn--secondary btn--sm">Nhập JSON</button>
@@ -1012,6 +1020,7 @@
   <!-- Mobile Extra Tools Menu (opens above bottom dock) -->
   <div id="mobile-more-popover" class="is-hidden surface-panel" role="menu" aria-label="Công cụ thêm">
     <button data-more-action="life" type="button" class="btn btn--secondary btn--sm w-full justify-start">🥚 Vòng đời &amp; Lưu hồ</button>
+    <button data-more-action="telemetry" type="button" class="btn btn--secondary btn--sm w-full justify-start">📊 Ẩn/Hiện chỉ số nước</button>
     <button data-more-action="music" type="button" class="btn btn--secondary btn--sm w-full justify-start">🎵 Nhạc nền thư giãn</button>
     <button data-more-action="tap" type="button" class="btn btn--secondary btn--sm w-full justify-start">✋ Gõ nhẹ mặt kính</button>
     <button data-more-action="snapshot" type="button" class="btn btn--secondary btn--sm w-full justify-start">📷 Chụp ảnh bể 3D</button>
@@ -1079,6 +1088,13 @@
     <span id="challenge-banner-title">Thử thách</span>
     <span id="challenge-banner-timer" class="t-mono text-sky-300">03:00</span>
     <button id="btn-cancel-challenge" type="button" class="btn btn--danger btn--sm">Hủy</button>
+  </div>
+
+  <div id="pwa-update-banner" class="is-hidden surface-panel" role="status">
+    <span class="status-dot text-emerald-400"></span>
+    <span>Đã có bản cập nhật mới</span>
+    <button id="btn-pwa-reload" type="button" class="btn btn--primary btn--sm">Tải lại</button>
+    <button id="btn-pwa-dismiss" type="button" class="btn btn--ghost btn--sm" aria-label="Đóng thông báo cập nhật">✕</button>
   </div>
 
   <div id="toast" class="toast-hidden surface-panel" role="status" aria-live="polite">

@@ -64,6 +64,44 @@
       e.target.value = '';
     });
 
+    const pasteRow = document.getElementById('share-code-paste-row');
+    const shareCodeInput = document.getElementById('input-share-code');
+    document.getElementById('btn-copy-share-code')?.addEventListener('click', async () => {
+      const code = Aqua.LifeCycle.exportShareCode();
+      try {
+        await navigator.clipboard.writeText(code);
+        showToast('Đã sao chép mã chia sẻ bể cá!');
+      } catch {
+        pasteRow?.classList.remove('is-hidden');
+        if (shareCodeInput) {
+          shareCodeInput.value = code;
+          shareCodeInput.focus();
+          shareCodeInput.select();
+        }
+        showToast('Hãy sao chép mã trong ô bên dưới.');
+      }
+    });
+    document.getElementById('btn-toggle-paste-code')?.addEventListener('click', () => {
+      pasteRow?.classList.toggle('is-hidden');
+      if (pasteRow && !pasteRow.classList.contains('is-hidden')) {
+        if (shareCodeInput) {
+          shareCodeInput.value = '';
+          shareCodeInput.focus();
+        }
+      }
+    });
+    document.getElementById('btn-apply-share-code')?.addEventListener('click', () => {
+      if (Aqua.LifeCycle.importShareCode(shareCodeInput?.value || '')) {
+        pasteRow?.classList.add('is-hidden');
+        if (shareCodeInput) shareCodeInput.value = '';
+      }
+    });
+
+    document.getElementById('btn-pwa-reload')?.addEventListener('click', () => location.reload());
+    document.getElementById('btn-pwa-dismiss')?.addEventListener('click', () => {
+      document.getElementById('pwa-update-banner')?.classList.add('is-hidden');
+    });
+
     // Speed buttons
     document.querySelectorAll('.speed-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -141,6 +179,9 @@
           if (sim.lifeCollapsed && sim.panelOpen && Aqua.State.isMobileDevice) setPanelOpen(false);
           sim.lifeCollapsed = !sim.lifeCollapsed;
           syncLifeCardCollapsedUI();
+        } else if (act === 'telemetry') {
+          const collapsed = document.body.classList.toggle('telemetry-collapsed');
+          showToast(collapsed ? 'Đã thu gọn dải chỉ số nước.' : 'Đã hiện dải chỉ số nước.');
         } else if (act === 'music') {
           document.getElementById('btn-music-toggle')?.click();
         } else if (act === 'tap') {
@@ -946,6 +987,8 @@
       runtime.pointerActive = false;
     });
 
+    let lastCanvasTapTime = 0;
+
     runtime.renderer.domElement.addEventListener('pointerup', (e) => {
       if (usingCareTool) {
         usingCareTool = false;
@@ -981,6 +1024,15 @@
         Aqua.Ecosystem.followFish(fishHits[0].object.userData.fishRef);
         return;
       }
+
+      const now = performance.now();
+      if (!sim.setupMode && sim.sculptMode === 'none' && (!sim.careTool || sim.careTool === 'none') && now - lastCanvasTapTime < 310) {
+        lastCanvasTapTime = 0;
+        Aqua.Ecosystem.setCameraView('overview');
+        showToast('Đã đặt lại góc nhìn Toàn cảnh');
+        return;
+      }
+      lastCanvasTapTime = now;
 
       const waterPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -TANK.WATER_Y);
       const hitPoint = new THREE.Vector3();
