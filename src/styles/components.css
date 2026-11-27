@@ -370,6 +370,27 @@ input[type="range"]::-webkit-slider-thumb:hover {
 }
 
 /* Mobile & Touch Compositing Performance + Compact Controls */
+.hud-label-desktop {
+  display: inline;
+}
+.hud-desktop-only {
+  display: inline-flex;
+}
+.hud-brand__title.hud-desktop-only {
+  display: block;
+}
+.mobile-only-flex {
+  display: none !important;
+}
+
+@media (max-width: 1023px), (max-height: 540px) {
+  .hud-label-desktop,
+  .hud-desktop-only,
+  .hud-brand__title.hud-desktop-only {
+    display: none !important;
+  }
+}
+
 @media (max-width: 900px), (hover: none) and (pointer: coarse) {
   .surface-panel,
   #shop-modal,
@@ -383,10 +404,16 @@ input[type="range"]::-webkit-slider-thumb:hover {
 }
 
 @media (max-width: 767px), (max-height: 540px) and (max-width: 960px) {
+  .mobile-only-flex {
+    display: inline-flex !important;
+  }
+  .dock-secondary-desktop {
+    display: none !important;
+  }
   .btn {
-    min-height: 30px;
-    padding: 0 8px;
-    font-size: 12px;
+    min-height: 28px;
+    padding: 0 7px;
+    font-size: 11.5px;
     gap: 4px;
   }
   .btn--sm {
@@ -395,8 +422,8 @@ input[type="range"]::-webkit-slider-thumb:hover {
     font-size: 11px;
   }
   .btn--icon {
-    width: 30px;
-    min-width: 30px;
+    width: 28px;
+    min-width: 28px;
     padding: 0;
   }
   .segmented {
@@ -404,14 +431,14 @@ input[type="range"]::-webkit-slider-thumb:hover {
     gap: 1px;
   }
   .segmented__btn {
-    min-width: 21px;
-    height: 23px;
-    padding: 0 5px;
+    min-width: 20px;
+    height: 22px;
+    padding: 0 4px;
     font-size: 10.5px;
   }
   .status-pill {
     padding: 2px 6px;
-    font-size: 11px;
+    font-size: 10.5px;
     gap: 4px;
   }
   .tabs-bar {

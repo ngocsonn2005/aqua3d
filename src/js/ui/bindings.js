@@ -99,10 +99,20 @@
     // Panel Toggle & Mobile Sheet Close
     const togglePanelBtn = document.getElementById('btn-toggle-panel');
     const proPanelEl = document.getElementById('pro-panel');
+    const collapseLifeBtn = document.getElementById('btn-collapse-life');
+    const syncLifeCardCollapsedUI = () => {
+      document.getElementById('life-card')?.classList.toggle('is-collapsed', sim.lifeCollapsed);
+      collapseLifeBtn?.setAttribute('aria-expanded', String(!sim.lifeCollapsed));
+      if (collapseLifeBtn) collapseLifeBtn.style.transform = sim.lifeCollapsed ? 'rotate(180deg)' : '';
+    };
     const setPanelOpen = (open) => {
       sim.panelOpen = !!open;
       proPanelEl?.classList.toggle('panel-hidden', !sim.panelOpen);
       togglePanelBtn?.setAttribute('aria-expanded', String(sim.panelOpen));
+      if (sim.panelOpen && Aqua.State.isMobileDevice && !sim.lifeCollapsed) {
+        sim.lifeCollapsed = true;
+        syncLifeCardCollapsedUI();
+      }
     };
     setPanelOpen(sim.panelOpen);
     togglePanelBtn?.addEventListener('click', () => setPanelOpen(!sim.panelOpen));
@@ -111,16 +121,50 @@
       proPanelEl?.classList.toggle('mobile-sheet-tall');
     });
 
+    // Mobile Bottom-Dock "More" Popover
+    const mobileMoreBtn = document.getElementById('btn-mobile-more');
+    const mobileMorePop = document.getElementById('mobile-more-popover');
+    const closeMobileMore = () => {
+      mobileMorePop?.classList.add('is-hidden');
+      mobileMoreBtn?.setAttribute('aria-expanded', 'false');
+    };
+    mobileMoreBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const hidden = mobileMorePop?.classList.toggle('is-hidden');
+      mobileMoreBtn.setAttribute('aria-expanded', String(!hidden));
+    });
+    mobileMorePop?.querySelectorAll('[data-more-action]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const act = btn.dataset.moreAction;
+        closeMobileMore();
+        if (act === 'life') {
+          if (sim.lifeCollapsed && sim.panelOpen && Aqua.State.isMobileDevice) setPanelOpen(false);
+          sim.lifeCollapsed = !sim.lifeCollapsed;
+          syncLifeCardCollapsedUI();
+        } else if (act === 'music') {
+          document.getElementById('btn-music-toggle')?.click();
+        } else if (act === 'tap') {
+          document.getElementById('btn-tap-glass')?.click();
+        } else if (act === 'snapshot') {
+          document.getElementById('btn-snapshot')?.click();
+        } else if (act === 'showcase') {
+          document.getElementById('btn-showcase')?.click();
+        } else if (act === 'help') {
+          document.getElementById('btn-help-modal')?.click();
+        }
+      });
+    });
+    document.addEventListener('click', (e) => {
+      if (mobileMorePop && !mobileMorePop.classList.contains('is-hidden') && !mobileMorePop.contains(e.target) && e.target !== mobileMoreBtn) {
+        closeMobileMore();
+      }
+    });
+
     // Collapsible Life Card
-    const collapseLifeBtn = document.getElementById('btn-collapse-life');
-    document.getElementById('life-card').classList.toggle('is-collapsed', sim.lifeCollapsed);
-    collapseLifeBtn.setAttribute('aria-expanded', String(!sim.lifeCollapsed));
-    collapseLifeBtn.style.transform = sim.lifeCollapsed ? 'rotate(180deg)' : '';
+    syncLifeCardCollapsedUI();
     collapseLifeBtn.addEventListener('click', () => {
       sim.lifeCollapsed = !sim.lifeCollapsed;
-      document.getElementById('life-card').classList.toggle('is-collapsed', sim.lifeCollapsed);
-      collapseLifeBtn.setAttribute('aria-expanded', String(!sim.lifeCollapsed));
-      collapseLifeBtn.style.transform = sim.lifeCollapsed ? 'rotate(180deg)' : '';
+      syncLifeCardCollapsedUI();
     });
 
     // Alerts Popover
