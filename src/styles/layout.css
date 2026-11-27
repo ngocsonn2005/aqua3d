@@ -476,6 +476,11 @@ body.zen-mode #shop-modal {
   transform: translateY(-8px);
 }
 
+/* Mobile Sheet Header Bar (hidden on desktop) */
+.mobile-sheet-bar {
+  display: none;
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 1024px) {
   #pro-panel {
@@ -486,27 +491,64 @@ body.zen-mode #shop-modal {
   }
 }
 
+/* Portrait & Compact Phones */
 @media (max-width: 767px) {
   #ui-shell {
-    padding: 8px;
-    gap: 8px;
+    padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+    gap: 5px;
   }
   #top-hud {
-    gap: 6px;
+    gap: 4px;
+    align-items: center;
   }
   .hud-group {
-    width: 100%;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    padding: 6px 8px;
+    width: auto;
+    flex: 0 1 auto;
+    padding: 3px 5px;
+    gap: 4px;
+    border-radius: var(--r-md);
+  }
+  .hud-brand {
+    padding-right: 0;
+    gap: 3px;
+  }
+  .hud-brand__clock {
+    font-size: 10.5px;
+    white-space: nowrap;
+  }
+  .hud-actions {
+    width: auto;
+    flex: 1 1 auto;
+    justify-content: flex-end;
+    gap: 3px;
+  }
+  .coin-chip {
+    height: 28px;
+    padding: 0 6px;
+    font-size: 11px;
+    gap: 3px;
+    border-radius: var(--r-sm);
+  }
+  .hud-actions .btn {
+    min-height: 28px;
+  }
+  .hud-actions .btn--icon,
+  #btn-audio-toggle,
+  #btn-music-toggle,
+  #btn-toggle-panel {
+    width: 28px;
+    min-width: 28px;
+    padding: 0;
+  }
+  #btn-help-modal {
+    display: none;
   }
   .hud-telemetry {
     order: 3;
     width: 100%;
-  }
-  .hud-actions {
-    width: 100%;
-    justify-content: flex-end;
+    padding: 3px 5px;
+    gap: 4px;
+    border-radius: var(--r-md);
   }
   #workspace-middle {
     position: relative;
@@ -515,29 +557,201 @@ body.zen-mode #shop-modal {
   #left-rail {
     width: 100%;
     max-width: 100%;
+    gap: 6px;
   }
   #life-card {
-    width: 100%;
+    width: min(296px, 100%);
+    padding: 7px 9px;
+    border-radius: var(--r-md);
+    max-height: 44vh;
+    overflow-y: auto;
+  }
+  #life-card.is-collapsed {
+    width: auto;
+    padding: 4px 8px;
+    border-radius: var(--r-pill);
+  }
+  #life-card.is-collapsed .life-card__title span {
+    font-size: 11px;
+  }
+  .mobile-sheet-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 10px 3px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    flex-shrink: 0;
+  }
+  .mobile-sheet-grip {
+    width: 36px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.45);
+  }
+  .mobile-sheet-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
   }
   #pro-panel {
     position: absolute;
-    inset: 0;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
     width: 100%;
     max-width: 100%;
+    height: 46vh;
+    max-height: 46vh;
+    border-radius: 16px 16px 12px 12px;
     z-index: 30;
+  }
+  #pro-panel.mobile-sheet-tall {
+    height: 74vh;
+    max-height: 74vh;
+  }
+  #pro-panel.panel-hidden {
+    transform: translateY(calc(100% + 24px));
+    opacity: 0;
+    pointer-events: none;
+  }
+  .panel-scroll {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .panel-section {
+    padding: 9px 10px;
+    gap: 7px;
   }
   .metrics-grid {
     grid-template-columns: 1fr 1fr;
+    gap: 6px;
   }
   #bottom-dock {
     max-width: 100%;
     overflow-x: auto;
+    padding: 4px 6px;
+    gap: 4px;
+    border-radius: var(--r-md);
+  }
+  #bottom-dock #view-label {
+    font-size: 11px;
   }
   #fish-profile-card {
     width: 100%;
+    max-height: 40vh;
+    overflow-y: auto;
+    padding: 10px;
+    gap: 6px;
+  }
+  #setup-mode-banner {
+    top: auto;
+    bottom: 54px;
+    padding: 4px 8px 4px 10px;
+    font-size: 11px;
+    gap: 6px;
   }
   .shop-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Landscape Mobile (compact height) */
+@media (max-height: 540px) and (max-width: 960px) {
+  #ui-shell {
+    padding: 5px max(8px, env(safe-area-inset-right)) max(5px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    gap: 4px;
+  }
+  #top-hud {
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+  .hud-group {
+    width: auto;
+    flex-shrink: 0;
+    padding: 3px 6px;
+  }
+  .hud-telemetry {
+    order: 0;
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    padding: 3px 5px;
+    gap: 4px;
+  }
+  .hud-actions {
+    width: auto;
+    flex-shrink: 0;
+    gap: 4px;
+  }
+  .coin-chip {
+    height: 30px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+  #btn-help-modal {
+    display: none;
+  }
+  #life-card.is-collapsed {
+    width: auto;
+    padding: 4px 8px;
+    border-radius: var(--r-pill);
+  }
+  #life-card:not(.is-collapsed) {
+    width: 248px;
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 8px;
+  }
+  .mobile-sheet-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .mobile-sheet-grip,
+  #btn-expand-panel-mobile {
+    display: none;
+  }
+  #pro-panel {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    left: auto;
+    width: min(304px, 46vw);
+    max-width: 46vw;
+    height: 100%;
+    max-height: 100%;
+    border-radius: var(--r-lg);
+    z-index: 30;
+  }
+  #pro-panel.panel-hidden {
+    transform: translateX(calc(100% + 20px));
+    opacity: 0;
+    pointer-events: none;
+  }
+  .panel-scroll {
+    padding: 8px;
+    gap: 8px;
+  }
+  .panel-section {
+    padding: 8px;
+    gap: 6px;
+  }
+  #bottom-dock {
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 3px 6px;
+    gap: 4px;
+  }
+  #fish-profile-card {
+    width: min(290px, 46vw);
+    max-height: 62vh;
+    overflow-y: auto;
+    padding: 8px;
+    gap: 6px;
   }
 }
 

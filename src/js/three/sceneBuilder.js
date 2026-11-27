@@ -141,11 +141,13 @@
     runtime.hemiLight = new THREE.HemisphereLight(0xb4f4ff, 0x1a4b5c, 0.72);
     scene.add(runtime.hemiLight);
 
+    const { sim, isMobileDevice: isMobile } = Aqua.State;
     runtime.sunLight = new THREE.DirectionalLight(0xf0fcff, 1.55);
     runtime.sunLight.position.set(8, 22, 11);
-    runtime.sunLight.castShadow = true;
-    runtime.sunLight.shadow.mapSize.width = 1024;
-    runtime.sunLight.shadow.mapSize.height = 1024;
+    runtime.sunLight.castShadow = !!sim.graphics?.shadows;
+    const shadowRes = isMobile ? 512 : 1024;
+    runtime.sunLight.shadow.mapSize.width = shadowRes;
+    runtime.sunLight.shadow.mapSize.height = shadowRes;
     runtime.sunLight.shadow.camera.near = 2;
     runtime.sunLight.shadow.camera.far = 48;
     runtime.sunLight.shadow.camera.left = -16;
@@ -428,20 +430,23 @@
 
   function buildWaterSurface() {
     const { TANK } = Aqua.Config;
-    const { runtime } = Aqua.State;
+    const { runtime, isMobileDevice } = Aqua.State;
 
     if (runtime.waterMesh) runtime.scene.remove(runtime.waterMesh);
 
-    const waterGeo = new THREE.PlaneGeometry(TANK.W - 0.16, TANK.D - 0.16, 40, 24);
+    const segX = isMobileDevice ? 22 : 32;
+    const segZ = isMobileDevice ? 14 : 18;
+    const waterGeo = new THREE.PlaneGeometry(TANK.W - 0.16, TANK.D - 0.16, segX, segZ);
     waterGeo.rotateX(-Math.PI / 2);
     const pos = waterGeo.attributes.position;
     runtime.waterBaseY = new Float32Array(pos.count);
     for (let i = 0; i < pos.count; i++) runtime.waterBaseY[i] = pos.getY(i);
 
-    runtime.waterMesh = new THREE.Mesh(
-      waterGeo,
-      new THREE.MeshPhysicalMaterial({ color: 0x38d9f5, transparent: true, opacity: 0.32, roughness: 0.10, metalness: 0.1, side: THREE.DoubleSide, depthWrite: false })
-    );
+    const waterMat = isMobileDevice
+      ? new THREE.MeshStandardMaterial({ color: 0x38d9f5, transparent: true, opacity: 0.32, roughness: 0.12, metalness: 0.12, side: THREE.DoubleSide, depthWrite: false })
+      : new THREE.MeshPhysicalMaterial({ color: 0x38d9f5, transparent: true, opacity: 0.32, roughness: 0.10, metalness: 0.1, side: THREE.DoubleSide, depthWrite: false });
+
+    runtime.waterMesh = new THREE.Mesh(waterGeo, waterMat);
     runtime.waterMesh.position.y = TANK.WATER_Y;
     runtime.scene.add(runtime.waterMesh);
   }
@@ -481,7 +486,7 @@
     const az = airStonePos ? airStonePos.z : -3.2;
 
     const radius = 0.045 + Math.random() * 0.12;
-    bubble.scale.setScalar(radius);
+    bubble.scale = radius;
     bubble.position.set(
       ax + (Math.random() - 0.5) * 0.7,
       randomHeight ? ay + Math.random() * (TANK.WATER_Y - ay) : ay + 0.2,
@@ -500,22 +505,36 @@
 
   function buildBubbleStream() {
     const { TANK } = Aqua.Config;
-    const { runtime } = Aqua.State;
-    const bubbleGeo = new THREE.SphereGeometry(1, 10, 10);
-    const bubbleMat = new THREE.MeshPhysicalMaterial({ color: 0xe0f7ff, transparent: true, opacity: 0.46, roughness: 0.05, metalness: 0.1, reflectivity: 1.0 });
-    for (let i = 0; i < 85; i++) {
-      const b = new THREE.Mesh(bubbleGeo, bubbleMat);
+    const { runtime, isMobileDevice } = Aqua.State;
+    const bubbleGeo = new THREE.SphereGeometry(1, isMobileDevice ? 7 : 9, isMobileDevice ? 6 : 8);
+    const bubbleMat = isMobileDevice
+      ? new THREE.MeshLambertMaterial({ color: 0xe0f7ff, emissive: 0x38bdf8, emissiveIntensity: 0.32, transparent: true, opacity: 0.55, depthWrite: false })
+      : new THREE.MeshStandardMaterial({ color: 0xe0f7ff, transparent: true, opacity: 0.50, roughness: 0.08, metalness: 0.12, depthWrite: false });
+
+    const airCount = isMobileDevice ? 48 : 80;
+    runtime.airBubbleMesh = new THREE.InstancedMesh(bubbleGeo, bubbleMat, airCount);
+    runtime.airBubbleMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    runtime.airBubbleMesh.frustumCulled = false;
+    runtime.scene.add(runtime.airBubbleMesh);
+
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < airCount; i++) {
+      const b = { position: new THREE.Vector3(), scale: 0.08, visible: true, userData: {} };
       resetBubble(b, true);
-      runtime.scene.add(b);
+      dummy.position.copy(b.position);
+      dummy.scale.setScalar(b.scale);
+      dummy.updateMatrix();
+      runtime.airBubbleMesh.setMatrixAt(i, dummy.matrix);
       runtime.bubbles.push(b);
     }
+    runtime.airBubbleMesh.instanceMatrix.needsUpdate = true;
 
     // Glass CO2 Diffuser + micro CO2 mist + O2 photosynthesis pearling bubbles
     const diffX = 11.2, diffZ = -5.4;
     const diffY = TANK.SAND_Y + getSandHeight(diffX, diffZ) + 0.35;
     runtime.co2DiffuserPos = new THREE.Vector3(diffX, diffY, diffZ);
     const diffGroup = new THREE.Group();
-    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.5, roughness: 0.08 });
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.5, roughness: 0.12 });
     const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.25, 0.55, 14), glassMat);
     const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.08, 14), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.9 }));
     disc.position.y = 0.28;
@@ -524,34 +543,61 @@
     runtime.co2DiffuserGroup = diffGroup;
     runtime.scene.add(diffGroup);
 
-    const co2Mat = new THREE.MeshBasicMaterial({ color: 0xf0f9ff, transparent: true, opacity: 0.62 });
-    for (let i = 0; i < 48; i++) {
-      const m = new THREE.Mesh(bubbleGeo, co2Mat);
+    const co2Count = isMobileDevice ? 30 : 48;
+    const co2Mat = new THREE.MeshBasicMaterial({ color: 0xf0f9ff, transparent: true, opacity: 0.62, depthWrite: false });
+    runtime.co2BubbleMesh = new THREE.InstancedMesh(bubbleGeo, co2Mat, co2Count);
+    runtime.co2BubbleMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    runtime.co2BubbleMesh.frustumCulled = false;
+    runtime.scene.add(runtime.co2BubbleMesh);
+    for (let i = 0; i < co2Count; i++) {
       const r = 0.02 + Math.random() * 0.032;
-      m.scale.setScalar(r);
-      m.position.set(diffX + (Math.random() - 0.5) * 0.35, diffY + 0.35 + Math.random() * 11, diffZ + (Math.random() - 0.5) * 0.35);
-      m.userData = { baseX: m.position.x, baseZ: m.position.z, speed: 0.75 + Math.random() * 0.7, phase: Math.random() * 6.28 };
-      runtime.scene.add(m);
+      const pos = new THREE.Vector3(
+        diffX + (Math.random() - 0.5) * 0.35,
+        diffY + 0.35 + Math.random() * 11,
+        diffZ + (Math.random() - 0.5) * 0.35
+      );
+      const m = {
+        position: pos,
+        scale: r,
+        visible: true,
+        userData: { baseX: pos.x, baseZ: pos.z, speed: 0.75 + Math.random() * 0.7, phase: Math.random() * 6.28 }
+      };
+      dummy.position.copy(pos);
+      dummy.scale.setScalar(r);
+      dummy.updateMatrix();
+      runtime.co2BubbleMesh.setMatrixAt(i, dummy.matrix);
       runtime.co2Bubbles.push(m);
     }
+    runtime.co2BubbleMesh.instanceMatrix.needsUpdate = true;
 
-    const pearlMat = new THREE.MeshBasicMaterial({ color: 0xa7f3d0, transparent: true, opacity: 0.72 });
-    for (let i = 0; i < 40; i++) {
-      const p = new THREE.Mesh(bubbleGeo, pearlMat);
-      p.scale.setScalar(0.028);
-      p.visible = false;
-      p.userData = { speed: 0.55 + Math.random() * 0.55, drift: Math.random() * 6.28, delay: Math.random() * 3.0 };
-      runtime.scene.add(p);
+    const pearlCount = isMobileDevice ? 24 : 40;
+    const pearlMat = new THREE.MeshBasicMaterial({ color: 0xa7f3d0, transparent: true, opacity: 0.72, depthWrite: false });
+    runtime.pearlBubbleMesh = new THREE.InstancedMesh(bubbleGeo, pearlMat, pearlCount);
+    runtime.pearlBubbleMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    runtime.pearlBubbleMesh.frustumCulled = false;
+    runtime.scene.add(runtime.pearlBubbleMesh);
+    for (let i = 0; i < pearlCount; i++) {
+      const p = {
+        position: new THREE.Vector3(),
+        scale: 0.028,
+        visible: false,
+        userData: { speed: 0.55 + Math.random() * 0.55, drift: Math.random() * 6.28, delay: Math.random() * 3.0 }
+      };
+      dummy.position.set(0, -99, 0);
+      dummy.scale.setScalar(0);
+      dummy.updateMatrix();
+      runtime.pearlBubbleMesh.setMatrixAt(i, dummy.matrix);
       runtime.pearlBubbles.push(p);
     }
+    runtime.pearlBubbleMesh.instanceMatrix.needsUpdate = true;
   }
 
   function buildPlanktonAndWaste() {
     const { TANK } = Aqua.Config;
-    const { runtime } = Aqua.State;
+    const { runtime, isMobileDevice } = Aqua.State;
     const softTex = Aqua.Textures.createSoftParticleTexture();
 
-    const count = 140;
+    const count = isMobileDevice ? 75 : 140;
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
       positions[i * 3] = (Math.random() - 0.5) * (TANK.W - 1.5);
@@ -585,7 +631,7 @@
   function initScene() {
     const { THEMES } = Aqua.Config;
     const { SPECIES_CONFIG } = Aqua.Species;
-    const { runtime, addLog } = Aqua.State;
+    const { sim, runtime, isMobileDevice, addLog } = Aqua.State;
 
     runtime.container = document.getElementById('canvas-container');
     runtime.clock = new THREE.Clock();
@@ -596,12 +642,19 @@
     runtime.scene.fog = new THREE.FogExp2(THEMES.day.fogColor, THEMES.day.fogDensity);
 
     runtime.camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 200);
-    runtime.camera.position.set(0, 1.6, 33.5);
+    runtime.camera.position.set(0, 1.6, isMobileDevice ? 36.5 : 33.5);
 
-    runtime.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    const lowGfx = sim.graphics?.quality === 'low';
+    runtime.renderer = new THREE.WebGLRenderer({
+      antialias: !isMobileDevice,
+      alpha: true,
+      powerPreference: 'high-performance'
+    });
     runtime.renderer.setSize(window.innerWidth, window.innerHeight);
-    runtime.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    runtime.renderer.shadowMap.enabled = true;
+    runtime.renderer.setPixelRatio(
+      lowGfx ? (isMobileDevice ? 1.15 : 1) : Math.min(window.devicePixelRatio || 1, 2)
+    );
+    runtime.renderer.shadowMap.enabled = !!sim.graphics?.shadows;
     runtime.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     runtime.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     runtime.renderer.toneMappingExposure = 1.14;

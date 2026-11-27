@@ -69,7 +69,7 @@
       <!-- Left: Brand + Clock + Simulation Speed -->
       <div class="hud-group surface-panel">
         <div class="hud-brand">
-          <div class="hud-brand__mark" aria-hidden="true">
+          <div class="hud-brand__mark hidden sm:flex" aria-hidden="true">
             <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
               <path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/>
               <path d="M18 12v.5"/>
@@ -77,7 +77,7 @@
             </svg>
           </div>
           <div>
-            <div class="hud-brand__title">Aquarium Pro 3D</div>
+            <div class="hud-brand__title hidden sm:block">Aquarium Pro 3D</div>
             <div id="sim-clock" class="hud-brand__clock t-num">Ngày 1 • 08:00</div>
           </div>
         </div>
@@ -371,6 +371,15 @@
 
       <!-- Right Drawer: 4-Tab Management Panel -->
       <aside id="pro-panel" class="surface-panel" aria-label="Bảng quản lý chuyên gia">
+        <!-- Mobile Bottom-Sheet Header Handle -->
+        <div class="mobile-sheet-bar">
+          <div class="mobile-sheet-grip" aria-hidden="true"></div>
+          <div class="mobile-sheet-actions">
+            <button id="btn-expand-panel-mobile" type="button" class="btn btn--ghost btn--sm" title="Mở rộng / Thu nhỏ bảng">↕ Cỡ bảng</button>
+            <button id="btn-close-panel-mobile" type="button" class="btn btn--secondary btn--sm" aria-label="Đóng bảng quản lý">✕ Đóng</button>
+          </div>
+        </div>
+
         <!-- Tabs Bar with Sliding Indicator -->
         <div class="tabs-bar" role="tablist" aria-label="Danh mục quản lý">
           <div id="tabs-indicator" class="tabs-indicator" aria-hidden="true"></div>
@@ -917,7 +926,7 @@
     <!-- =================================================================== -->
     <div id="bottom-dock-wrap">
       <nav id="bottom-dock" class="surface-panel" aria-label="Thao tác nhanh">
-        <select id="dock-food-type" class="select-field w-auto h-9 text-xs bg-slate-900/80" aria-label="Loại thức ăn" title="Chọn loại thức ăn cho cá">
+        <select id="dock-food-type" class="select-field w-auto max-w-[94px] sm:max-w-none h-8 sm:h-9 text-xs bg-slate-900/80" aria-label="Loại thức ăn" title="Chọn loại thức ăn cho cá">
           <option value="floating">Cám nổi</option>
           <option value="sinking">Chìm đáy</option>
           <option value="artemia">Trùng huyết</option>

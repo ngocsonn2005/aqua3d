@@ -4,6 +4,12 @@
 (function (Aqua) {
   'use strict';
 
+  const isMobileDevice = typeof window !== 'undefined' && (
+    (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+    window.innerWidth <= 860 ||
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '')
+  );
+
   const sim = {
     speed: 1,
     simMinutes: 8 * 60,
@@ -41,9 +47,9 @@
       lightIntensity: 100
     },
 
-    panelOpen: typeof window !== 'undefined' ? window.innerWidth >= 768 : true,
+    panelOpen: typeof window !== 'undefined' ? (window.innerWidth >= 900 && window.innerHeight >= 560) : true,
     zenMode: false,
-    lifeCollapsed: typeof window !== 'undefined' ? window.innerWidth < 768 : false,
+    lifeCollapsed: typeof window !== 'undefined' ? (window.innerWidth < 900 || window.innerHeight < 560) : false,
     autoMaintain: true,
     setupMode: false,
     sculptMode: 'none',
@@ -54,8 +60,8 @@
     showcaseAngle: 0,
     pointerFollowOn: true,
     graphics: {
-      quality: 'high',
-      shadows: true
+      quality: isMobileDevice ? 'low' : 'high',
+      shadows: !isMobileDevice
     },
     currentSaveSlot: 1,
     stats: {
@@ -186,5 +192,5 @@
     }).join('');
   }
 
-  Aqua.State = { sim, runtime, addLog };
+  Aqua.State = { sim, runtime, isMobileDevice, addLog };
 })(window.Aqua = window.Aqua || {});

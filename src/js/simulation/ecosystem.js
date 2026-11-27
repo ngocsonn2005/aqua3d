@@ -337,26 +337,72 @@
     }
   }
 
+  const _bubbleDummy = new THREE.Object3D();
+  const _pearlWorldPos = new THREE.Vector3();
+  let envVertexTimer = 0;
+  let normalStepFlip = false;
+
   function updateEnvironment(dt, elapsed) {
     const { TANK } = Aqua.Config;
     const { sim, runtime } = Aqua.State;
-    const wPos = runtime.waterMesh.geometry.attributes.position;
-    const ax = runtime.airStonePos ? runtime.airStonePos.x : -9.4;
-    const az = runtime.airStonePos ? runtime.airStonePos.z : -3.2;
+    const lowQuality = sim.graphics?.quality === 'low';
 
-    for (let i = 0; i < wPos.count; i++) {
-      const x = wPos.getX(i), z = wPos.getZ(i);
-      const w1 = Math.sin(x * 0.42 + elapsed * 1.75) * 0.085;
-      const w2 = Math.cos(z * 0.54 + elapsed * 1.45) * 0.075;
-      const w3 = Math.sin((x + z) * 0.65 - elapsed * 2.15) * 0.035;
-      const dAir = Math.hypot(x - ax, z - az);
-      const airAgitation = sim.equip.oxygenOn && dAir < 3.5
-        ? Math.sin(dAir * 4.5 - elapsed * 8.5) * 0.045 * (1 - dAir / 3.5)
-        : 0;
-      wPos.setY(i, runtime.waterBaseY[i] + w1 + w2 + w3 + airAgitation);
+    envVertexTimer += dt;
+    const runVertexUpdate = !lowQuality || envVertexTimer >= 0.04;
+    if (runVertexUpdate) {
+      envVertexTimer = 0;
+      const wPos = runtime.waterMesh.geometry.attributes.position;
+      const ax = runtime.airStonePos ? runtime.airStonePos.x : -9.4;
+      const az = runtime.airStonePos ? runtime.airStonePos.z : -3.2;
+
+      for (let i = 0; i < wPos.count; i++) {
+        const x = wPos.getX(i), z = wPos.getZ(i);
+        const w1 = Math.sin(x * 0.42 + elapsed * 1.75) * 0.085;
+        const w2 = Math.cos(z * 0.54 + elapsed * 1.45) * 0.075;
+        const w3 = Math.sin((x + z) * 0.65 - elapsed * 2.15) * 0.035;
+        const dAir = Math.hypot(x - ax, z - az);
+        const airAgitation = sim.equip.oxygenOn && dAir < 3.5
+          ? Math.sin(dAir * 4.5 - elapsed * 8.5) * 0.045 * (1 - dAir / 3.5)
+          : 0;
+        wPos.setY(i, runtime.waterBaseY[i] + w1 + w2 + w3 + airAgitation);
+      }
+      wPos.needsUpdate = true;
+      normalStepFlip = !normalStepFlip;
+      if (!lowQuality || normalStepFlip) {
+        runtime.waterMesh.geometry.computeVertexNormals();
+      }
+
+      const flowBoost = sim.equip.filterOn ? 1.25 : 0.45;
+      for (let i = 0; i < runtime.seaweeds.length; i++) {
+        const blade = runtime.seaweeds[i];
+        const { basePositions, height, phase, speed, amp } = blade.userData;
+        const pos = blade.geometry.attributes.position;
+        for (let j = 0; j < pos.count; j++) {
+          const by = basePositions[j * 3 + 1];
+          const ratio = Math.max(0, by / height);
+          const factor = Math.pow(ratio, 1.45);
+          pos.setXYZ(
+            j,
+            basePositions[j * 3] + Math.sin(elapsed * speed * flowBoost + phase + by * 0.7) * amp * factor,
+            by,
+            basePositions[j * 3 + 2] + Math.cos(elapsed * speed * 0.8 * flowBoost + phase + by * 0.5) * amp * 0.65 * factor
+          );
+        }
+        pos.needsUpdate = true;
+      }
+
+      if (runtime.planktonGeo) {
+        const pAttr = runtime.planktonGeo.attributes.position;
+        for (let i = 0; i < pAttr.count; i++) {
+          let y = pAttr.getY(i) + Math.sin(elapsed * 0.6 + i) * 0.0025;
+          let x = pAttr.getX(i) + Math.cos(elapsed * 0.4 + i * 0.5) * 0.003;
+          if (x > TANK.W / 2 - 0.8) x = -TANK.W / 2 + 0.8;
+          if (y > TANK.WATER_Y - 0.4) y = TANK.SAND_Y + 0.8;
+          pAttr.setXY(i, x, y);
+        }
+        pAttr.needsUpdate = true;
+      }
     }
-    wPos.needsUpdate = true;
-    runtime.waterMesh.geometry.computeVertexNormals();
 
     if (runtime.causticsTexture) {
       runtime.causticsTexture.offset.x = Math.sin(elapsed * 0.25) * 0.18 + elapsed * 0.025;
@@ -368,98 +414,88 @@
       });
     }
 
-    const flowBoost = sim.equip.filterOn ? 1.25 : 0.45;
-    for (let i = 0; i < runtime.seaweeds.length; i++) {
-      const blade = runtime.seaweeds[i];
-      const { basePositions, height, phase, speed, amp } = blade.userData;
-      const pos = blade.geometry.attributes.position;
-      for (let j = 0; j < pos.count; j++) {
-        const by = basePositions[j * 3 + 1];
-        const ratio = Math.max(0, by / height);
-        const factor = Math.pow(ratio, 1.45);
-        pos.setXYZ(
-          j,
-          basePositions[j * 3] + Math.sin(elapsed * speed * flowBoost + phase + by * 0.7) * amp * factor,
-          by,
-          basePositions[j * 3 + 2] + Math.cos(elapsed * speed * 0.8 * flowBoost + phase + by * 0.5) * amp * 0.65 * factor
-        );
-      }
-      pos.needsUpdate = true;
-    }
-
-    for (let i = 0; i < runtime.bubbles.length; i++) {
-      const b = runtime.bubbles[i];
-      if (!sim.equip.oxygenOn) { b.visible = false; continue; }
-      b.visible = true;
-      const d = b.userData;
-      b.position.y += d.speed * dt;
-      b.position.x = d.baseX + Math.sin(elapsed * d.wobbleFreq + d.phase) * d.wobbleAmp;
-      b.position.z = d.baseZ + Math.cos(elapsed * d.wobbleFreq * 0.9 + d.phase) * d.wobbleAmp;
-      const progress = (b.position.y - runtime.airStonePos.y) / (TANK.WATER_Y - runtime.airStonePos.y);
-      b.scale.setScalar(d.baseScale * (1 + progress * 0.45));
-      if (b.position.y >= TANK.WATER_Y - 0.08) Aqua.SceneBuilder.resetBubble(b, false);
-    }
-
-    // CO2 Diffuser micro-bubbles
-    if (runtime.co2Bubbles && runtime.co2DiffuserPos) {
-      const co2Active = !!sim.equip.co2On && sim.speed > 0;
-      const dPos = runtime.co2DiffuserPos;
-      for (let i = 0; i < runtime.co2Bubbles.length; i++) {
-        const cb = runtime.co2Bubbles[i];
-        cb.visible = !!sim.equip.co2On;
-        if (!co2Active) continue;
-        cb.position.y += cb.userData.speed * dt;
-        cb.position.x = cb.userData.baseX + Math.sin(elapsed * 3.5 + cb.userData.phase) * 0.14;
-        if (cb.position.y >= TANK.WATER_Y - 0.12) {
-          cb.position.y = dPos.y + 0.32;
-          cb.userData.baseX = dPos.x + (Math.random() - 0.5) * 0.32;
+    if (runtime.airBubbleMesh) {
+      runtime.airBubbleMesh.visible = !!sim.equip.oxygenOn;
+      if (sim.equip.oxygenOn) {
+        for (let i = 0; i < runtime.bubbles.length; i++) {
+          const b = runtime.bubbles[i];
+          const d = b.userData;
+          b.position.y += d.speed * dt;
+          b.position.x = d.baseX + Math.sin(elapsed * d.wobbleFreq + d.phase) * d.wobbleAmp;
+          b.position.z = d.baseZ + Math.cos(elapsed * d.wobbleFreq * 0.9 + d.phase) * d.wobbleAmp;
+          const progress = (b.position.y - runtime.airStonePos.y) / Math.max(1, TANK.WATER_Y - runtime.airStonePos.y);
+          b.scale = d.baseScale * (1 + progress * 0.45);
+          if (b.position.y >= TANK.WATER_Y - 0.08) Aqua.SceneBuilder.resetBubble(b, false);
+          _bubbleDummy.position.copy(b.position);
+          _bubbleDummy.scale.setScalar(b.scale);
+          _bubbleDummy.updateMatrix();
+          runtime.airBubbleMesh.setMatrixAt(i, _bubbleDummy.matrix);
         }
+        runtime.airBubbleMesh.instanceMatrix.needsUpdate = true;
       }
     }
 
-    // Aquatic plant O2 photosynthesis pearling bubbles
-    if (runtime.pearlBubbles) {
-      const pearlingOn = !!sim.equip.tankLightOn && sim.equip.lightMode !== 'off' && !!sim.equip.co2On && runtime.seaweeds.length > 0;
-      for (let i = 0; i < runtime.pearlBubbles.length; i++) {
-        const pb = runtime.pearlBubbles[i];
-        if (!pearlingOn) {
-          pb.visible = false;
-          continue;
-        }
-        if (!pb.visible) {
-          pb.userData.delay -= dt;
-          if (pb.userData.delay <= 0) {
-            const blade = runtime.seaweeds[Math.floor(Math.random() * runtime.seaweeds.length)];
-            const wp = new THREE.Vector3();
-            blade.getWorldPosition(wp);
-            pb.position.set(wp.x + (Math.random() - 0.5) * 0.3, wp.y + 0.8 + Math.random() * 1.4, wp.z + (Math.random() - 0.5) * 0.3);
-            pb.visible = true;
+    // CO2 Diffuser micro-bubbles (single InstancedMesh draw call)
+    if (runtime.co2BubbleMesh && runtime.co2DiffuserPos) {
+      const co2On = !!sim.equip.co2On;
+      runtime.co2BubbleMesh.visible = co2On;
+      if (co2On && sim.speed > 0) {
+        const dPos = runtime.co2DiffuserPos;
+        for (let i = 0; i < runtime.co2Bubbles.length; i++) {
+          const cb = runtime.co2Bubbles[i];
+          cb.position.y += cb.userData.speed * dt;
+          cb.position.x = cb.userData.baseX + Math.sin(elapsed * 3.5 + cb.userData.phase) * 0.14;
+          if (cb.position.y >= TANK.WATER_Y - 0.12) {
+            cb.position.y = dPos.y + 0.32;
+            cb.userData.baseX = dPos.x + (Math.random() - 0.5) * 0.32;
           }
-          continue;
+          _bubbleDummy.position.copy(cb.position);
+          _bubbleDummy.scale.setScalar(cb.scale);
+          _bubbleDummy.updateMatrix();
+          runtime.co2BubbleMesh.setMatrixAt(i, _bubbleDummy.matrix);
         }
-        pb.position.y += pb.userData.speed * dt;
-        pb.position.x += Math.sin(elapsed * 2.5 + pb.userData.drift) * 0.12 * dt;
-        if (pb.position.y >= TANK.WATER_Y - 0.15) {
-          pb.visible = false;
-          pb.userData.delay = 0.4 + Math.random() * 2.4;
+        runtime.co2BubbleMesh.instanceMatrix.needsUpdate = true;
+      }
+    }
+
+    // Aquatic plant O2 photosynthesis pearling bubbles (single InstancedMesh draw call)
+    if (runtime.pearlBubbleMesh) {
+      const pearlingOn = !!sim.equip.tankLightOn && sim.equip.lightMode !== 'off' && !!sim.equip.co2On && runtime.seaweeds.length > 0;
+      runtime.pearlBubbleMesh.visible = pearlingOn;
+      if (pearlingOn) {
+        for (let i = 0; i < runtime.pearlBubbles.length; i++) {
+          const pb = runtime.pearlBubbles[i];
+          if (!pb.visible) {
+            pb.userData.delay -= dt;
+            if (pb.userData.delay <= 0) {
+              const blade = runtime.seaweeds[Math.floor(Math.random() * runtime.seaweeds.length)];
+              blade.getWorldPosition(_pearlWorldPos);
+              pb.position.set(
+                _pearlWorldPos.x + (Math.random() - 0.5) * 0.3,
+                _pearlWorldPos.y + 0.8 + Math.random() * 1.4,
+                _pearlWorldPos.z + (Math.random() - 0.5) * 0.3
+              );
+              pb.visible = true;
+            }
+          } else {
+            pb.position.y += pb.userData.speed * dt;
+            pb.position.x += Math.sin(elapsed * 2.5 + pb.userData.drift) * 0.12 * dt;
+            if (pb.position.y >= TANK.WATER_Y - 0.15) {
+              pb.visible = false;
+              pb.userData.delay = 0.4 + Math.random() * 2.4;
+            }
+          }
+          _bubbleDummy.position.copy(pb.position);
+          _bubbleDummy.scale.setScalar(pb.visible ? pb.scale : 0);
+          _bubbleDummy.updateMatrix();
+          runtime.pearlBubbleMesh.setMatrixAt(i, _bubbleDummy.matrix);
         }
+        runtime.pearlBubbleMesh.instanceMatrix.needsUpdate = true;
       }
     }
 
     if (Aqua.RoomScene?.updateWeather) {
       Aqua.RoomScene.updateWeather(dt, elapsed);
-    }
-
-    if (runtime.planktonGeo) {
-      const pAttr = runtime.planktonGeo.attributes.position;
-      for (let i = 0; i < pAttr.count; i++) {
-        let y = pAttr.getY(i) + Math.sin(elapsed * 0.6 + i) * 0.0025;
-        let x = pAttr.getX(i) + Math.cos(elapsed * 0.4 + i * 0.5) * 0.003;
-        if (x > TANK.W / 2 - 0.8) x = -TANK.W / 2 + 0.8;
-        if (y > TANK.WATER_Y - 0.4) y = TANK.SAND_Y + 0.8;
-        pAttr.setXY(i, x, y);
-      }
-      pAttr.needsUpdate = true;
     }
   }
 

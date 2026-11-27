@@ -96,14 +96,19 @@
       });
     });
 
-    // Panel Toggle
+    // Panel Toggle & Mobile Sheet Close
     const togglePanelBtn = document.getElementById('btn-toggle-panel');
-    document.getElementById('pro-panel').classList.toggle('panel-hidden', !sim.panelOpen);
-    togglePanelBtn.setAttribute('aria-expanded', String(sim.panelOpen));
-    togglePanelBtn.addEventListener('click', () => {
-      sim.panelOpen = !sim.panelOpen;
-      document.getElementById('pro-panel').classList.toggle('panel-hidden', !sim.panelOpen);
-      togglePanelBtn.setAttribute('aria-expanded', String(sim.panelOpen));
+    const proPanelEl = document.getElementById('pro-panel');
+    const setPanelOpen = (open) => {
+      sim.panelOpen = !!open;
+      proPanelEl?.classList.toggle('panel-hidden', !sim.panelOpen);
+      togglePanelBtn?.setAttribute('aria-expanded', String(sim.panelOpen));
+    };
+    setPanelOpen(sim.panelOpen);
+    togglePanelBtn?.addEventListener('click', () => setPanelOpen(!sim.panelOpen));
+    document.getElementById('btn-close-panel-mobile')?.addEventListener('click', () => setPanelOpen(false));
+    document.getElementById('btn-expand-panel-mobile')?.addEventListener('click', () => {
+      proPanelEl?.classList.toggle('mobile-sheet-tall');
     });
 
     // Collapsible Life Card
@@ -468,10 +473,13 @@
 
     const applyGfxQuality = (mode) => {
       sim.graphics.quality = mode;
-      runtime.renderer.setPixelRatio(mode === 'low' ? 1 : Math.min(window.devicePixelRatio, 2));
+      const dpr = window.devicePixelRatio || 1;
+      runtime.renderer.setPixelRatio(
+        mode === 'low' ? (Aqua.State.isMobileDevice ? 1.15 : 1) : Math.min(dpr, 2)
+      );
       runtime.renderer.setSize(window.innerWidth, window.innerHeight);
       Aqua.PanelUI.syncAllUI();
-      showToast(mode === 'low' ? 'Đồ họa: Chế độ Mượt (1x)' : 'Đồ họa: Chế độ Sắc nét (2x)');
+      showToast(mode === 'low' ? 'Đồ họa: Chế độ Mượt (Tiết kiệm GPU)' : 'Đồ họa: Chế độ Sắc nét (HD)');
     };
     document.getElementById('btn-gfx-low')?.addEventListener('click', () => applyGfxQuality('low'));
     document.getElementById('btn-gfx-high')?.addEventListener('click', () => applyGfxQuality('high'));
@@ -947,7 +955,7 @@
       runtime.camera.aspect = window.innerWidth / window.innerHeight;
       runtime.camera.updateProjectionMatrix();
       runtime.renderer.setSize(window.innerWidth, window.innerHeight);
-      Aqua.Charts.drawTelemetryChart();
+      if (sim.panelOpen) Aqua.Charts.drawTelemetryChart();
     });
 
     // Keyboard Shortcuts

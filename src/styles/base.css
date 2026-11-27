@@ -16,6 +16,7 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
+  overscroll-behavior: none;
   font-family: var(--font-sans);
   font-size: var(--t-body);
   line-height: 1.45;
@@ -86,6 +87,7 @@ h1, h2, h3, p, ul, dl, dd {
   width: 100%;
   height: 100%;
   z-index: 1;
+  touch-action: none;
   transition: background 1.1s ease;
 }
 
@@ -93,6 +95,7 @@ canvas.webgl-canvas {
   display: block;
   width: 100%;
   height: 100%;
+  touch-action: none;
   outline: none;
   cursor: grab;
 }
