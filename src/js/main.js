@@ -33,6 +33,28 @@
     Aqua.Economy.step(dt);
     if (Aqua.Audio) Aqua.Audio.step(dt);
 
+    if (sim.sleepTimerSec > 0) {
+      sim.sleepTimerSec = Math.max(0, sim.sleepTimerSec - dt);
+      if (sim.sleepTimerSec > 0 && sim.sleepTimerSec <= 6 && Aqua.Audio?.setMusicDuck) {
+        Aqua.Audio.setMusicDuck(sim.sleepTimerSec / 6);
+      }
+      if (sim.sleepTimerSec === 0) {
+        if (Aqua.Audio?.fadeOutAndStop) Aqua.Audio.fadeOutAndStop(2.0);
+        sim.equip.autoDayNight = false;
+        sim.equip.realTimeLight = false;
+        sim.equip.tankLightOn = true;
+        sim.equip.lightIntensity = 25;
+        if (Aqua.PanelUI?.applyLightMode) Aqua.PanelUI.applyLightMode('night', false);
+        sim.speed = 0;
+        document.querySelectorAll('.speed-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.speed === '0');
+        });
+        if (Aqua.LifeCycle?.save) Aqua.LifeCycle.save(true);
+        Aqua.PanelUI?.syncAllUI?.();
+        Aqua.Utils.showToast('Hết giờ hẹn ngủ: đã dịu đèn, tắt nhạc & lưu hồ!');
+      }
+    }
+
     sim.uiSyncTimer += dt;
     if (sim.uiSyncTimer >= 0.45) {
       sim.uiSyncTimer = 0;

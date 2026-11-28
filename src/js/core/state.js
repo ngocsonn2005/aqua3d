@@ -75,11 +75,14 @@
     setup: {
       preset: 'natural',
       tankSize: 'standard',
+      tankFrame: 'black',
       substrate: 'sand',
       backdrop: 'none',
       roomTheme: 'living_room',
       weather: 'clear'
     },
+    sleepTimerSec: 0,
+    achievements: [],
     viewMode: 'overview',
     followedFish: null,
     nextFishId: 1,

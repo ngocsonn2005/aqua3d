@@ -384,6 +384,22 @@
     }
   }
 
+  function fadeOutAndStop(fadeSec = 1.8) {
+    sfxEnabled = false;
+    musicEnabled = false;
+    if (ctx) {
+      if (musicGain) musicGain.gain.setTargetAtTime(0.0, ctx.currentTime, Math.max(0.15, fadeSec * 0.35));
+      if (sfxGain) sfxGain.gain.setTargetAtTime(0.0, ctx.currentTime, Math.max(0.15, fadeSec * 0.35));
+    }
+    syncUI();
+  }
+
+  function setMusicDuck(factor = 1) {
+    if (musicEnabled && ctx && musicGain) {
+      musicGain.gain.setTargetAtTime(0.28 * Math.max(0.05, Math.min(1, factor)), ctx.currentTime, 0.25);
+    }
+  }
+
   Aqua.Audio = {
     step,
     toggle,
@@ -393,6 +409,8 @@
     isMusicEnabled,
     suspendForBackground,
     resumeFromBackground,
+    fadeOutAndStop,
+    setMusicDuck,
     playBubblePop,
     playSplash,
     playGlassTap,

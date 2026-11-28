@@ -252,6 +252,8 @@
       eco: Aqua.Economy.dump(),
       gen: life.gen,
       stats: sim.stats,
+      achievements: sim.achievements || [],
+      completedChallenges: Aqua.Challenges ? Array.from(Aqua.Challenges.state.completed) : [],
       setup: Aqua.Aquascape ? Aqua.Aquascape.exportConfig() : null,
       sandHeights: runtime.sandHeights ? Array.from(runtime.sandHeights, (v) => Math.round(v * 1000) / 1000) : null,
       crew: Aqua.CleanupCrew ? Aqua.CleanupCrew.exportCrew() : [],
@@ -297,6 +299,10 @@
 
     Object.assign(sim, data.sim);
     if (data.stats) sim.stats = data.stats;
+    if (Array.isArray(data.achievements)) sim.achievements = data.achievements.slice();
+    if (Array.isArray(data.completedChallenges) && Aqua.Challenges) {
+      data.completedChallenges.forEach((id) => Aqua.Challenges.state.completed.add(id));
+    }
     if (data.equipExtra) Object.assign(sim.equip, data.equipExtra);
     if (data.graphics && runtime.renderer) {
       Object.assign(sim.graphics, data.graphics);

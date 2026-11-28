@@ -182,6 +182,12 @@
         } else if (act === 'telemetry') {
           const collapsed = document.body.classList.toggle('telemetry-collapsed');
           showToast(collapsed ? 'Đã thu gọn dải chỉ số nước.' : 'Đã hiện dải chỉ số nước.');
+        } else if (act === 'sleep') {
+          const nextSec = sim.sleepTimerSec > 0 ? 0 : 30 * 60;
+          sim.sleepTimerSec = nextSec;
+          Aqua.Audio?.setMusicDuck?.(1);
+          Aqua.PanelUI.syncAllUI();
+          showToast(nextSec > 0 ? 'Đã hẹn giờ ngủ 30 phút.' : 'Đã tắt hẹn giờ ngủ.');
         } else if (act === 'music') {
           document.getElementById('btn-music-toggle')?.click();
         } else if (act === 'tap') {
@@ -642,6 +648,27 @@
 
     document.querySelectorAll('[data-tank-size]').forEach((btn) => {
       btn.addEventListener('click', () => Aqua.Aquascape.setTankSize(btn.dataset.tankSize, true));
+    });
+
+    document.querySelectorAll('[data-tank-frame]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        Aqua.SceneBuilder.applyTankFrameStyle(btn.dataset.tankFrame);
+        const names = { rimless: 'Kính không viền (Rimless)', black: 'Viền đen cổ điển', wood: 'Khung gỗ ấm' };
+        showToast(`Kiểu viền bể: ${names[btn.dataset.tankFrame] || btn.dataset.tankFrame}`);
+      });
+    });
+
+    document.querySelectorAll('[data-sleep-min]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mins = Number(btn.dataset.sleepMin || 0);
+        sim.sleepTimerSec = mins * 60;
+        Aqua.Audio?.setMusicDuck?.(1);
+        document.querySelectorAll('[data-sleep-min]').forEach((b) => {
+          b.classList.toggle('is-active', Number(b.dataset.sleepMin) === mins);
+        });
+        Aqua.PanelUI.syncAllUI();
+        showToast(mins > 0 ? `Hẹn giờ ngủ: tự tắt nhạc & dịu đèn sau ${mins} phút.` : 'Đã tắt hẹn giờ ngủ.');
+      });
     });
 
     document.querySelectorAll('[data-weather]').forEach((btn) => {

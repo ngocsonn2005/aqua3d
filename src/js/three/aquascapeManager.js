@@ -970,6 +970,7 @@
     return {
       preset: sim.setup.preset,
       tankSize: sim.setup.tankSize || 'standard',
+      tankFrame: sim.setup.tankFrame || 'black',
       substrate: sim.setup.substrate,
       backdrop: sim.setup.backdrop,
       roomTheme: sim.setup.roomTheme,
@@ -988,6 +989,9 @@
 
     if (cfg.tankSize && cfg.tankSize !== sim.setup.tankSize && Aqua.SceneBuilder.rebuildTankDimensions) {
       Aqua.SceneBuilder.rebuildTankDimensions(cfg.tankSize);
+    }
+    if (Aqua.SceneBuilder.applyTankFrameStyle) {
+      Aqua.SceneBuilder.applyTankFrameStyle(cfg.tankFrame || 'black');
     }
 
     clearTankPropsAndEquip();

@@ -202,7 +202,8 @@
     tankGroup.add(new THREE.Mesh(glassGeo, glassMat));
 
     const edgesGeo = new THREE.EdgesGeometry(glassGeo);
-    tankGroup.add(new THREE.LineSegments(edgesGeo, new THREE.LineBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.36 })));
+    const edgesMat = new THREE.LineBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.36 });
+    tankGroup.add(new THREE.LineSegments(edgesGeo, edgesMat));
 
     const algaeCanvas = document.createElement('canvas');
     algaeCanvas.width = 256; algaeCanvas.height = 128;
@@ -238,6 +239,7 @@
     // 4 dark-silicone vertical corner seals
     const seamMat = new THREE.MeshStandardMaterial({ color: 0x070d16, roughness: 0.5, metalness: 0.2 });
     const seamGeo = new THREE.BoxGeometry(0.11, TANK.H, 0.11);
+    const seamMeshes = [];
     [
       [-TANK.W / 2, -TANK.D / 2],
       [TANK.W / 2, -TANK.D / 2],
@@ -247,6 +249,7 @@
       const seam = new THREE.Mesh(seamGeo, seamMat);
       seam.position.set(sx, 0, sz);
       tankGroup.add(seam);
+      seamMeshes.push(seam);
     });
 
     const rimT = 0.14, rimY = TANK.H / 2 + 0.04;
@@ -256,7 +259,10 @@
     const rimL = new THREE.Mesh(new THREE.BoxGeometry(rimT, rimT, TANK.D + 0.2), baseMat);
     rimL.position.set(-TANK.W / 2, rimY, 0);
     const rimR = rimL.clone(); rimR.position.x = TANK.W / 2;
+    const rimMeshes = [rimF, rimB, rimL, rimR];
     tankGroup.add(rimF, rimB, rimL, rimR);
+
+    runtime.tankFrameParts = { baseMat, seamMat, edgesMat, rimMeshes, seamMeshes };
 
     // Waterline meniscus rim along inside of glass
     const meniscusMat = new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.45 });
@@ -271,6 +277,47 @@
 
     runtime.tankStructureGroup = tankGroup;
     scene.add(tankGroup);
+    applyTankFrameStyle(Aqua.State.sim.setup?.tankFrame || 'black');
+  }
+
+  function applyTankFrameStyle(frameId = 'black') {
+    const { sim, runtime } = Aqua.State;
+    sim.setup.tankFrame = frameId;
+    const parts = runtime.tankFrameParts;
+    if (!parts) return;
+
+    const { baseMat, seamMat, edgesMat, rimMeshes, seamMeshes } = parts;
+    if (frameId === 'rimless') {
+      rimMeshes.forEach((m) => { m.visible = false; });
+      seamMeshes.forEach((m) => { m.visible = false; });
+      baseMat.color.setHex(0x1e293b);
+      baseMat.roughness = 0.25;
+      baseMat.metalness = 0.2;
+      edgesMat.color.setHex(0xe0f2fe);
+      edgesMat.opacity = 0.52;
+    } else if (frameId === 'wood') {
+      rimMeshes.forEach((m) => { m.visible = true; });
+      seamMeshes.forEach((m) => { m.visible = true; });
+      baseMat.color.setHex(0x6b4423);
+      baseMat.roughness = 0.65;
+      baseMat.metalness = 0.08;
+      seamMat.color.setHex(0x3b2412);
+      edgesMat.color.setHex(0xd6d3d1);
+      edgesMat.opacity = 0.28;
+    } else {
+      rimMeshes.forEach((m) => { m.visible = true; });
+      seamMeshes.forEach((m) => { m.visible = true; });
+      baseMat.color.setHex(0x09111e);
+      baseMat.roughness = 0.35;
+      baseMat.metalness = 0.65;
+      seamMat.color.setHex(0x070d16);
+      edgesMat.color.setHex(0xbae6fd);
+      edgesMat.opacity = 0.36;
+    }
+
+    document.querySelectorAll('[data-tank-frame]').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.tankFrame === frameId);
+    });
   }
 
   function buildSandBed() {
@@ -792,6 +839,7 @@
     resetSandTerrain,
     importSandHeights,
     rebuildTankDimensions,
+    applyTankFrameStyle,
     resetBubble
   };
 })(window.Aqua = window.Aqua || {});

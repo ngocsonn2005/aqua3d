@@ -545,6 +545,26 @@
         : '<div class="text-slate-500">Chưa có lứa cá con nào nở.</div>';
     }
     if (Aqua.AutoCare) Aqua.AutoCare.syncUI();
+    if (Aqua.Achievements) Aqua.Achievements.checkAndRender(ecoScore);
+
+    const sleepBadge = document.getElementById('sleep-timer-badge');
+    if (sleepBadge) {
+      const rem = Math.ceil(sim.sleepTimerSec || 0);
+      if (rem > 0) {
+        const mm = String(Math.floor(rem / 60)).padStart(2, '0');
+        const ss = String(rem % 60).padStart(2, '0');
+        sleepBadge.textContent = `${mm}:${ss}`;
+        sleepBadge.className = 'badge-tag status-good t-num';
+      } else {
+        sleepBadge.textContent = 'TẮT';
+        sleepBadge.className = 'badge-tag bg-white/5 border-white/15 text-slate-400 t-num';
+      }
+      const activeMin = rem > 0 ? Math.ceil(rem / 60) : 0;
+      document.querySelectorAll('[data-sleep-min]').forEach((b) => {
+        const m = Number(b.dataset.sleepMin || 0);
+        b.classList.toggle('is-active', activeMin === 0 ? m === 0 : (rem > 0 && m === 30 && activeMin <= 30 && activeMin > 15) || Math.abs(activeMin - m) <= 1);
+      });
+    }
 
     updateDiagnosisBox();
     syncFishRosterUI();
