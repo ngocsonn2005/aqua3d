@@ -190,6 +190,8 @@
           document.getElementById('btn-snapshot')?.click();
         } else if (act === 'showcase') {
           document.getElementById('btn-showcase')?.click();
+        } else if (act === 'fullscreen') {
+          document.getElementById('btn-fullscreen')?.click();
         } else if (act === 'help') {
           document.getElementById('btn-help-modal')?.click();
         }
@@ -224,6 +226,7 @@
     document.getElementById('lf-breed').addEventListener('click', Aqua.LifeCycle.triggerManualBreed);
     document.getElementById('lf-save').addEventListener('click', () => Aqua.LifeCycle.save(false));
     document.getElementById('lf-load').addEventListener('click', Aqua.LifeCycle.load);
+    document.getElementById('btn-reset-slot')?.addEventListener('click', () => Aqua.LifeCycle.resetCurrentSlot());
     document.getElementById('shop-btn').addEventListener('click', Aqua.ShopModal.open);
     document.getElementById('btn-open-shop-hud').addEventListener('click', Aqua.ShopModal.open);
     document.getElementById('hunt-btn').addEventListener('click', () => {
@@ -519,6 +522,32 @@
 
     document.getElementById('btn-showcase')?.addEventListener('click', () => {
       Aqua.Ecosystem.setShowcaseMode(!sim.showcaseMode);
+    });
+
+    const toggleFullscreen = async () => {
+      try {
+        if (!document.fullscreenElement) {
+          if (document.documentElement.requestFullscreen) {
+            await document.documentElement.requestFullscreen();
+            showToast('Đã bật chế độ Toàn màn hình!');
+          } else {
+            showToast('Dùng "Thêm vào Màn hình chính" để chạy toàn màn hình.');
+          }
+        } else if (document.exitFullscreen) {
+          await document.exitFullscreen();
+        }
+      } catch {
+        showToast('Trình duyệt chặn tự động Toàn màn hình.');
+      }
+    };
+    document.getElementById('btn-fullscreen')?.addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', () => {
+      const fsBtn = document.getElementById('btn-fullscreen');
+      const isFs = !!document.fullscreenElement;
+      if (fsBtn) {
+        fsBtn.classList.toggle('is-active', isFs);
+        fsBtn.setAttribute('aria-pressed', String(isFs));
+      }
     });
 
     // Fish Favorite & Rename controls

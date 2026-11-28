@@ -7,6 +7,7 @@
 
   let actionBubbleGeo = null;
   let actionBubbleMat = null;
+  let touchHitMat = null;
 
   function ensureBubbleAssets() {
     if (!actionBubbleGeo) {
@@ -87,7 +88,17 @@
     };
 
     parts.bodyMesh.userData.fishRef = fishObj;
-    runtime.fishPickMeshes.push(parts.bodyMesh);
+    if (Aqua.State.isMobileDevice) {
+      if (!touchHitMat) touchHitMat = new THREE.MeshBasicMaterial({ visible: false });
+      const hitRadius = Math.max(0.95, (species.length + species.tailLen) * 0.58);
+      const hitMesh = new THREE.Mesh(new THREE.SphereGeometry(hitRadius, 6, 5), touchHitMat);
+      hitMesh.userData.fishRef = fishObj;
+      parts.group.add(hitMesh);
+      fishObj.hitMesh = hitMesh;
+      runtime.fishPickMeshes.push(hitMesh);
+    } else {
+      runtime.fishPickMeshes.push(parts.bodyMesh);
+    }
     runtime.scene.add(parts.group);
     runtime.fishes.push(fishObj);
 
@@ -105,7 +116,8 @@
 
     const removed = runtime.fishes[idx];
     if (sim.followedFish === removed) Aqua.Ecosystem.exitFollowMode(true);
-    const pickIdx = runtime.fishPickMeshes.indexOf(removed.bodyMesh);
+    const pickTarget = removed.hitMesh || removed.bodyMesh;
+    const pickIdx = runtime.fishPickMeshes.indexOf(pickTarget);
     if (pickIdx !== -1) runtime.fishPickMeshes.splice(pickIdx, 1);
 
     runtime.scene.remove(removed.group);

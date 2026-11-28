@@ -1,4 +1,0 @@
-- hệ thống tự động cần xem xét lại chất lượng không được xuống 90/100
-- ý tưởng tự bản thân setup bể cá (các nguyên liệu, bối cảnh, đèn, lọc, sưởi...) tự do setup di chuyển vị trí các vật thể bối cảnh theo ý thích 
-- ý tưởng thêm bối cảnh 3d ngoài bể cá
-- ý tưởng thêm 1 số bối cảnh bể cá mẫu khác thay cho bối cảnh mặc định không cần tự setup vẫn có bối cảnh khác thay thế

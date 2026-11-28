@@ -47,6 +47,7 @@
     try {
       Aqua.SceneBuilder.initScene();
       Aqua.Bindings.bindUIEvents();
+      if (Aqua.LifeCycle?.loadStartupSlot) Aqua.LifeCycle.loadStartupSlot();
       animate();
 
       document.addEventListener('visibilitychange', () => {

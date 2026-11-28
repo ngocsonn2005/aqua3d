@@ -294,6 +294,9 @@
             <button id="btn-auto-maintain" type="button" class="btn btn--secondary btn--sm is-active w-full" aria-pressed="true" title="Tự động cho ăn, lọc nước, trị bệnh và duy trì bể khỏe mạnh">
               Tự động duy trì: BẬT
             </button>
+            <button id="btn-reset-slot" type="button" class="btn btn--ghost btn--sm w-full text-slate-400" title="Xóa dữ liệu đã lưu ở Slot hiện tại và tải lại bể mặc định">
+              Đặt lại bể mặc định
+            </button>
           </div>
         </section>
 
@@ -1005,6 +1008,13 @@
           <span class="hud-label-desktop">Trình diễn</span>
         </button>
 
+        <button id="btn-fullscreen" type="button" class="btn btn--secondary dock-secondary-desktop" aria-pressed="false" title="Bật/Tắt chế độ Toàn màn hình">
+          <svg class="ui-icon-sm text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+          </svg>
+          <span class="hud-label-desktop">Toàn màn hình</span>
+        </button>
+
         <button id="btn-mobile-more" type="button" class="btn btn--secondary mobile-only-flex" aria-expanded="false" aria-controls="mobile-more-popover" title="Thêm công cụ &amp; Vòng đời">
           <span>⋯ Thêm</span>
         </button>
@@ -1028,6 +1038,7 @@
     <button data-more-action="tap" type="button" class="btn btn--secondary btn--sm w-full justify-start">✋ Gõ nhẹ mặt kính</button>
     <button data-more-action="snapshot" type="button" class="btn btn--secondary btn--sm w-full justify-start">📷 Chụp ảnh bể 3D</button>
     <button data-more-action="showcase" type="button" class="btn btn--secondary btn--sm w-full justify-start">▶ Chế độ Trình diễn</button>
+    <button data-more-action="fullscreen" type="button" class="btn btn--secondary btn--sm w-full justify-start">⛶ Toàn màn hình</button>
     <button data-more-action="help" type="button" class="btn btn--secondary btn--sm w-full justify-start">? Hướng dẫn nhanh</button>
   </div>
 

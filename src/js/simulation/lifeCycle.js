@@ -6,6 +6,7 @@
   'use strict';
 
   const STORAGE_KEY_PREFIX = 'aquaProV2_slot_';
+  const ACTIVE_SLOT_KEY = 'aquaProV2_active_slot';
   const LEGACY_KEY = 'aquaProV2';
   let eggGeo = null;
 
@@ -257,10 +258,14 @@
       equipExtra: {
         co2On: sim.equip.co2On,
         autoDayNight: sim.equip.autoDayNight,
+        realTimeLight: !!sim.equip.realTimeLight,
+        tankLightOn: !!sim.equip.tankLightOn,
+        lightMode: sim.equip.lightMode,
         lightColorMode: sim.equip.lightColorMode,
         lightCustomColor: sim.equip.lightCustomColor,
         lightIntensity: sim.equip.lightIntensity
       },
+      graphics: { ...sim.graphics },
       sim: Object.fromEntries(
         ['temp', 'ph', 'nh3', 'no2', 'no3', 'doLevel', 'algae', 'filterDirt', 'bacteria', 'salt', 'co2Level', 'simMinutes', 'day', 'autoMaintain']
           .map((k) => [k, sim[k]])
@@ -280,7 +285,7 @@
     };
   }
 
-  function applyLoadedPayload(data, label = 'hồ cá đã lưu') {
+  function applyLoadedPayload(data, label = 'hồ cá đã lưu', quiet = false) {
     const { sim, runtime } = Aqua.State;
     const { SPECIES_CONFIG } = Aqua.Species;
     const { showToast } = Aqua.Utils;
@@ -293,6 +298,16 @@
     Object.assign(sim, data.sim);
     if (data.stats) sim.stats = data.stats;
     if (data.equipExtra) Object.assign(sim.equip, data.equipExtra);
+    if (data.graphics && runtime.renderer) {
+      Object.assign(sim.graphics, data.graphics);
+      runtime.renderer.shadowMap.enabled = !!sim.graphics.shadows;
+      if (runtime.sunLight) runtime.sunLight.castShadow = !!sim.graphics.shadows;
+      runtime.renderer.shadowMap.needsUpdate = true;
+      runtime.renderer.setPixelRatio(
+        sim.graphics.quality === 'low' ? (Aqua.State.isMobileDevice ? 1.15 : 1) : Math.min(window.devicePixelRatio || 1, 2)
+      );
+      runtime.renderer.setSize(window.innerWidth, window.innerHeight);
+    }
     if (data.eco) Aqua.Economy.restore(data.eco);
     if (data.setup && Aqua.Aquascape) Aqua.Aquascape.importConfig(data.setup);
     if (data.sandHeights && Aqua.SceneBuilder.importSandHeights) Aqua.SceneBuilder.importSandHeights(data.sandHeights);
@@ -319,10 +334,13 @@
       if (r.dead) Aqua.FishBehavior.triggerFishAction(f, 'dead');
     });
 
+    if (Aqua.PanelUI?.applyLightMode) {
+      Aqua.PanelUI.applyLightMode(sim.equip.lightMode || 'day', false);
+    }
     syncLifeCardUI();
     Aqua.PanelUI.syncFishRosterUI();
     Aqua.PanelUI.syncAllUI();
-    showToast(`Đã tải lại ${label}!`);
+    if (!quiet) showToast(`Đã tải lại ${label}!`);
   }
 
   function save(quiet = false) {
@@ -332,9 +350,20 @@
     try {
       const payload = buildSavePayload();
       localStorage.setItem(getSlotKey(slot), JSON.stringify(payload));
+      localStorage.setItem(ACTIVE_SLOT_KEY, String(slot));
       if (!quiet) showToast(`Đã lưu trạng thái vào Hồ #${slot}!`);
     } catch (e) {
       if (!quiet) showToast('Không lưu được (trình duyệt chặn bộ nhớ cục bộ).');
+    }
+  }
+
+  function readSlotData(slot) {
+    try {
+      const raw = localStorage.getItem(getSlotKey(slot)) || (slot === 1 ? localStorage.getItem(LEGACY_KEY) : null);
+      const parsed = raw ? JSON.parse(raw) : null;
+      return parsed && Array.isArray(parsed.fish) ? parsed : null;
+    } catch {
+      return null;
     }
   }
 
@@ -342,24 +371,47 @@
     const { sim } = Aqua.State;
     const { showToast } = Aqua.Utils;
     const slot = sim.currentSaveSlot || 1;
+    const data = readSlotData(slot);
 
-    let data = null;
-    try {
-      const raw = localStorage.getItem(getSlotKey(slot)) || (slot === 1 ? localStorage.getItem(LEGACY_KEY) : null);
-      data = raw ? JSON.parse(raw) : null;
-    } catch (e) {
-      data = null;
-    }
-
-    if (!data || !data.fish) {
+    if (!data) {
       showToast(`Hồ #${slot} chưa có dữ liệu lưu.`);
       return;
     }
     applyLoadedPayload(data, `Hồ #${slot}`);
   }
 
+  function loadStartupSlot() {
+    let slot = 1;
+    try {
+      const savedSlot = Number(localStorage.getItem(ACTIVE_SLOT_KEY));
+      if (savedSlot >= 1 && savedSlot <= 3) slot = savedSlot;
+    } catch {}
+    Aqua.State.sim.currentSaveSlot = slot;
+    document.querySelectorAll('[data-save-slot]').forEach((b) => {
+      b.classList.toggle('is-active', Number(b.dataset.saveSlot) === slot);
+    });
+    const data = readSlotData(slot);
+    if (data) {
+      applyLoadedPayload(data, `Hồ #${slot}`, true);
+      Aqua.State.addLog(`Đã tự động khôi phục dữ liệu Hồ #${slot}.`, 'good');
+      return true;
+    }
+    return false;
+  }
+
+  function resetCurrentSlot() {
+    const slot = Aqua.State.sim.currentSaveSlot || 1;
+    try {
+      localStorage.removeItem(getSlotKey(slot));
+      if (slot === 1) localStorage.removeItem(LEGACY_KEY);
+    } catch {}
+    Aqua.Utils.showToast(`Đã xóa dữ liệu lưu Hồ #${slot}. Đang tải lại bể gốc...`);
+    setTimeout(() => location.reload(), 450);
+  }
+
   function setSaveSlot(slotNum) {
     Aqua.State.sim.currentSaveSlot = slotNum;
+    try { localStorage.setItem(ACTIVE_SLOT_KEY, String(slotNum)); } catch {}
     document.querySelectorAll('[data-save-slot]').forEach((b) => {
       b.classList.toggle('is-active', Number(b.dataset.saveSlot) === slotNum);
     });
@@ -441,6 +493,8 @@
     triggerManualBreed,
     save,
     load,
+    loadStartupSlot,
+    resetCurrentSlot,
     setSaveSlot,
     exportJSON,
     importJSON,
