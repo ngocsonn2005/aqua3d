@@ -382,12 +382,52 @@ input[type="range"]::-webkit-slider-thumb:hover {
 .mobile-only-flex {
   display: none !important;
 }
+.compact-only-flex {
+  display: none !important;
+}
+.tablet-only-flex {
+  display: none !important;
+}
 
-@media (max-width: 1023px), (max-height: 540px) {
+@media (max-width: 1199px), (max-height: 639px) {
   .hud-label-desktop,
   .hud-desktop-only,
   .hud-brand__title.hud-desktop-only {
     display: none !important;
+  }
+  .compact-only-flex {
+    display: inline-flex !important;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1199px) and (min-height: 541px) {
+  .tablet-only-flex {
+    display: inline-flex !important;
+  }
+  .btn {
+    min-height: 30px;
+    padding: 0 9px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .btn--icon {
+    width: 30px;
+    min-width: 30px;
+    padding: 0;
+  }
+  .segmented {
+    padding: 2px;
+    gap: 1px;
+  }
+  .segmented__btn {
+    min-width: 24px;
+    height: 24px;
+    padding: 0 6px;
+    font-size: 11px;
+  }
+  .status-pill {
+    padding: 2px 7px;
+    font-size: 11px;
   }
 }
 
@@ -432,10 +472,10 @@ input[type="range"]::-webkit-slider-thumb:hover {
     gap: 1px;
   }
   .segmented__btn {
-    min-width: 20px;
-    height: 22px;
-    padding: 0 4px;
-    font-size: 10.5px;
+    min-width: 18px;
+    height: 21px;
+    padding: 0 3.5px;
+    font-size: 10px;
   }
   .status-pill {
     padding: 2px 6px;

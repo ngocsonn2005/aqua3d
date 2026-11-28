@@ -37,9 +37,9 @@
     {
       id: 'aquascaper',
       title: 'Nghệ nhân Thủy sinh',
-      desc: 'Trang trí ≥ 10 vật thể bối cảnh hoặc chọn bể Panorama.',
+      desc: 'Trang trí ≥ 16 vật thể bối cảnh hoặc chọn bể Panorama.',
       reward: 45,
-      check: (sim, runtime) => runtime.propItems.length >= 10 || sim.setup?.tankSize === 'panorama'
+      check: (sim, runtime) => runtime.propItems.length >= 16 || sim.setup?.tankSize === 'panorama'
     },
     {
       id: 'challenger',

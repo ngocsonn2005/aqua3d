@@ -95,6 +95,7 @@
         if (Aqua.LifeCycle?.save) Aqua.LifeCycle.save(true);
       });
       if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
+        const hadController = !!navigator.serviceWorker.controller;
         const showUpdateBanner = () => {
           const banner = document.getElementById('pwa-update-banner');
           if (banner) banner.classList.remove('is-hidden');
@@ -113,7 +114,7 @@
         }).catch(() => {});
         let refreshing = false;
         navigator.serviceWorker.addEventListener('controllerchange', () => {
-          if (refreshing) return;
+          if (!hadController || refreshing) return;
           refreshing = true;
           showUpdateBanner();
         });

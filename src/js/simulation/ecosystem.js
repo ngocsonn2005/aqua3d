@@ -550,8 +550,9 @@
     const viewLabel = document.getElementById('view-label');
     if (viewMode === 'overview') {
       if (viewLabel) viewLabel.textContent = 'Toàn cảnh';
-      runtime.cameraTransition.targetPos.set(0, 1.6, 33.5);
-      runtime.cameraTransition.targetLook.set(0, -0.9, 0);
+      const portraitView = (window.innerWidth / Math.max(1, window.innerHeight)) < 0.78;
+      runtime.cameraTransition.targetPos.set(0, portraitView ? 0.9 : 1.6, portraitView ? 38.5 : 33.5);
+      runtime.cameraTransition.targetLook.set(0, portraitView ? -0.35 : -0.9, 0);
       runtime.cameraTransition.active = true;
     } else if (viewMode === 'low') {
       if (viewLabel) viewLabel.textContent = 'Góc thấp';

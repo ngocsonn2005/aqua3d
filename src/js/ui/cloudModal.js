@@ -168,14 +168,14 @@
                     <span class="badge-tag status-good shrink-0 t-num">${item.eco_score || 95}/100</span>
                   </div>
                   <div class="flex items-center gap-3 text-[11px] text-slate-400 mt-1.5 t-num">
-                    <span>🐟 ${item.fish_count || 0} cá</span>
-                    <span>♥ ${item.likes || 0} thích</span>
+                    <span class="inline-flex items-center gap-1"><svg class="ui-icon-sm text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/><path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/></svg>${item.fish_count || 0} cá</span>
+                    <span class="inline-flex items-center gap-1"><svg class="ui-icon-sm text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>${item.likes || 0} thích</span>
                     <span>${formatTime(item.created_at)}</span>
                   </div>
                 </div>
                 <div class="flex flex-wrap gap-1.5 pt-1">
                   <button type="button" data-gal-load="${item.id}" class="btn btn--primary btn--sm flex-1">Tải bể này</button>
-                  <button type="button" data-gal-like="${item.id}" class="btn btn--secondary btn--sm">♥ ${item.likes || 0}</button>
+                  <button type="button" data-gal-like="${item.id}" class="btn btn--secondary btn--sm"><svg class="ui-icon-sm text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>${item.likes || 0}</button>
                   <button type="button" data-gal-link="${item.id}" class="btn btn--secondary btn--sm" title="Sao chép link chia sẻ">Link</button>
                   ${isMine ? `<button type="button" data-gal-del="${item.id}" class="btn btn--danger btn--sm" title="Xóa bài đăng">✕</button>` : ''}
                 </div>
@@ -197,8 +197,14 @@
         </div>
 
         <div class="px-4 pt-3 flex gap-2 border-b border-white/10 pb-2.5 shrink-0">
-          <button type="button" data-cloud-tab="cloud" class="btn btn--sm ${activeTab === 'cloud' ? 'btn--primary' : 'btn--secondary'}">☁ Cloud cá nhân</button>
-          <button type="button" data-cloud-tab="gallery" class="btn btn--sm ${activeTab === 'gallery' ? 'btn--primary' : 'btn--secondary'}">🌐 Kho Cộng đồng (${galleryList.length})</button>
+          <button type="button" data-cloud-tab="cloud" class="btn btn--sm ${activeTab === 'cloud' ? 'btn--primary' : 'btn--secondary'}">
+            <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+            <span>Cloud cá nhân</span>
+          </button>
+          <button type="button" data-cloud-tab="gallery" class="btn btn--sm ${activeTab === 'gallery' ? 'btn--primary' : 'btn--secondary'}">
+            <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z"/></svg>
+            <span>Kho Cộng đồng (${galleryList.length})</span>
+          </button>
         </div>
 
         <div class="shop-body custom-scroll">

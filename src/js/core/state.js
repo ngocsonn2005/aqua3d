@@ -48,9 +48,10 @@
       lightIntensity: 100
     },
 
-    panelOpen: typeof window !== 'undefined' ? (window.innerWidth >= 900 && window.innerHeight >= 560) : true,
+    panelOpen: typeof window !== 'undefined' ? (window.innerWidth >= 1200 && window.innerHeight >= 640) : true,
     zenMode: false,
-    lifeCollapsed: typeof window !== 'undefined' ? (window.innerWidth < 900 || window.innerHeight < 560) : false,
+    lifeCollapsed: typeof window !== 'undefined' ? (window.innerWidth < 1200 || window.innerHeight < 640) : false,
+    telemetryCollapsed: typeof window !== 'undefined' ? (window.innerWidth < 1200 || window.innerHeight < 640) : false,
     autoMaintain: true,
     setupMode: false,
     sculptMode: 'none',

@@ -355,6 +355,17 @@
     const iconEl = document.getElementById('eco-icon');
     ecoEl.textContent = ecoScore;
 
+    const hudEcoVal = document.getElementById('hud-eco-val');
+    const hudEcoDot = document.getElementById('hud-eco-dot');
+    if (hudEcoVal) hudEcoVal.textContent = ecoScore;
+    if (hudEcoDot) {
+      hudEcoDot.className = ecoScore >= 85
+        ? 'status-dot text-emerald-400'
+        : ecoScore >= 60
+          ? 'status-dot text-amber-400'
+          : 'status-dot text-rose-400';
+    }
+
     if (ecoScore >= 85) {
       ecoEl.className = 'text-2xl font-bold text-emerald-400 t-num';
       gradeEl.className = 'badge-tag status-good';

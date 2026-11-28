@@ -688,8 +688,10 @@
     runtime.scene = new THREE.Scene();
     runtime.scene.fog = new THREE.FogExp2(THEMES.day.fogColor, THEMES.day.fogDensity);
 
-    runtime.camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 200);
-    runtime.camera.position.set(0, 1.6, isMobileDevice ? 36.5 : 33.5);
+    const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+    const portraitView = aspect < 0.78;
+    runtime.camera = new THREE.PerspectiveCamera(portraitView ? 52 : 45, aspect, 0.1, 200);
+    runtime.camera.position.set(0, portraitView ? 0.9 : 1.6, portraitView ? 38.5 : (isMobileDevice ? 35.5 : 33.5));
 
     const lowGfx = sim.graphics?.quality === 'low';
     runtime.renderer = new THREE.WebGLRenderer({
@@ -720,7 +722,7 @@
     runtime.controls.maxDistance = 58;
     runtime.controls.maxPolarAngle = Math.PI * 0.88;
     runtime.controls.minPolarAngle = 0.10;
-    runtime.controls.target.set(0, -0.9, 0);
+    runtime.controls.target.set(0, portraitView ? -0.35 : -0.9, 0);
 
     runtime.pointerTarget = new THREE.Vector3();
     runtime.controls.addEventListener('start', () => {

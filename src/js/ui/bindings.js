@@ -163,6 +163,24 @@
       proPanelEl?.classList.toggle('mobile-sheet-tall');
     });
 
+    const setTelemetryCollapsed = (collapsed) => {
+      sim.telemetryCollapsed = !!collapsed;
+      document.documentElement.classList.toggle('telemetry-collapsed', sim.telemetryCollapsed);
+      document.getElementById('btn-hud-telemetry-toggle')?.setAttribute('aria-expanded', String(!sim.telemetryCollapsed));
+      document.getElementById('btn-hud-telemetry-toggle')?.classList.toggle('is-active', !sim.telemetryCollapsed);
+    };
+    setTelemetryCollapsed(sim.telemetryCollapsed);
+    document.getElementById('btn-hud-telemetry-toggle')?.addEventListener('click', () => {
+      setTelemetryCollapsed(!sim.telemetryCollapsed);
+      showToast(sim.telemetryCollapsed ? 'Đã thu gọn dải chỉ số nước.' : 'Đã hiện dải chỉ số nước.');
+    });
+
+    document.getElementById('btn-dock-life')?.addEventListener('click', () => {
+      if (sim.lifeCollapsed && sim.panelOpen && window.innerWidth < 1200) setPanelOpen(false);
+      sim.lifeCollapsed = !sim.lifeCollapsed;
+      syncLifeCardCollapsedUI();
+    });
+
     // Mobile Bottom-Dock "More" Popover
     const mobileMoreBtn = document.getElementById('btn-mobile-more');
     const mobileMorePop = document.getElementById('mobile-more-popover');
@@ -186,8 +204,8 @@
           sim.lifeCollapsed = !sim.lifeCollapsed;
           syncLifeCardCollapsedUI();
         } else if (act === 'telemetry') {
-          const collapsed = document.body.classList.toggle('telemetry-collapsed');
-          showToast(collapsed ? 'Đã thu gọn dải chỉ số nước.' : 'Đã hiện dải chỉ số nước.');
+          setTelemetryCollapsed(!sim.telemetryCollapsed);
+          showToast(sim.telemetryCollapsed ? 'Đã thu gọn dải chỉ số nước.' : 'Đã hiện dải chỉ số nước.');
         } else if (act === 'sleep') {
           const nextSec = sim.sleepTimerSec > 0 ? 0 : 30 * 60;
           sim.sleepTimerSec = nextSec;
@@ -1151,7 +1169,9 @@
 
     // Responsive Canvas & Chart Resize
     window.addEventListener('resize', () => {
-      runtime.camera.aspect = window.innerWidth / window.innerHeight;
+      const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      runtime.camera.aspect = aspect;
+      runtime.camera.fov = aspect < 0.78 ? 52 : 45;
       runtime.camera.updateProjectionMatrix();
       runtime.renderer.setSize(window.innerWidth, window.innerHeight);
       if (sim.panelOpen) Aqua.Charts.drawTelemetryChart();

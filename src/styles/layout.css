@@ -496,13 +496,65 @@ body.zen-mode #cloud-modal {
   gap: 4px;
 }
 
-/* Responsive Breakpoints */
-@media (max-width: 1024px) {
-  #pro-panel {
-    width: 336px;
+/* Medium Screens (Tablets & Small Laptops 768px - 1199px): Maximize Aquarium Viewport */
+@media (min-width: 768px) and (max-width: 1199px) and (min-height: 541px) {
+  #ui-shell {
+    padding: 8px;
+    gap: 6px;
+  }
+  #top-hud {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .hud-group {
+    padding: 3px 6px;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .hud-brand {
+    padding-right: 0;
+  }
+  .hud-actions {
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .hud-telemetry {
+    position: absolute;
+    top: 48px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 25;
+    width: auto;
+    max-width: calc(100vw - 24px);
+    padding: 4px 8px;
+  }
+  .coin-chip {
+    height: 30px;
+    padding: 0 9px;
+    font-size: 12px;
   }
   #left-rail {
-    width: 280px;
+    width: 268px;
+  }
+  #life-card.is-collapsed {
+    display: none;
+  }
+  #pro-panel {
+    width: 312px;
+  }
+  #bottom-dock {
+    padding: 4px 7px;
+    gap: 4px;
+    border-radius: var(--r-md);
+  }
+}
+
+@media (max-width: 1024px) {
+  #pro-panel {
+    width: 312px;
+  }
+  #left-rail {
+    width: 268px;
   }
 }
 
@@ -528,7 +580,7 @@ body.zen-mode #cloud-modal {
     gap: 2px;
   }
   .hud-brand__clock {
-    font-size: 9.5px;
+    font-size: 9px;
     white-space: nowrap;
   }
   .hud-actions {
@@ -541,9 +593,15 @@ body.zen-mode #cloud-modal {
   .coin-chip {
     height: 26px;
     padding: 0 5px;
-    font-size: 10.5px;
+    font-size: 10px;
     gap: 2px;
     border-radius: var(--r-sm);
+  }
+  #btn-hud-telemetry-toggle {
+    height: 26px;
+    min-height: 26px;
+    padding: 0 6px;
+    font-size: 10.5px;
   }
   .hud-actions .btn {
     min-height: 26px;
@@ -787,6 +845,7 @@ body.zen-mode #cloud-modal {
   }
 }
 
+html.telemetry-collapsed .hud-telemetry,
 body.telemetry-collapsed .hud-telemetry {
   display: none !important;
 }

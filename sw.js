@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aquarium-pro-3d-v3.10';
+const CACHE_NAME = 'aquarium-pro-3d-v3.11';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -6,9 +6,9 @@ const CORE_ASSETS = [
   './assets/favicon.svg',
   './assets/icon-192.png',
   './assets/icon-512.png',
-  './assets/vendor/tailwindcss.js',
   './assets/vendor/three.min.js',
   './assets/vendor/OrbitControls.js',
+  './src/styles/tailwind-static.css',
   './src/styles/tokens.css',
   './src/styles/base.css',
   './src/styles/components.css',
