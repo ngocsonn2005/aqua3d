@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aquarium-pro-3d-v3.9';
+const CACHE_NAME = 'aquarium-pro-3d-v3.10';
 const CORE_ASSETS = [
   './',
   './index.html',

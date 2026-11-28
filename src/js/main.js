@@ -70,6 +70,7 @@
       Aqua.SceneBuilder.initScene();
       Aqua.Bindings.bindUIEvents();
       if (Aqua.LifeCycle?.loadStartupSlot) Aqua.LifeCycle.loadStartupSlot();
+      if (Aqua.Cloud?.consumeAuthRedirectFromHash) Aqua.Cloud.consumeAuthRedirectFromHash();
       if (Aqua.Cloud?.loadSharedFromUrlIfAny) Aqua.Cloud.loadSharedFromUrlIfAny();
       animate();
 

@@ -92,7 +92,8 @@
   }
 
   async function signUp(email, password) {
-    const data = await apiRequest('/auth/v1/signup', {
+    const redirectTo = `${window.location.origin}${window.location.pathname}`;
+    const data = await apiRequest(`/auth/v1/signup?redirect_to=${encodeURIComponent(redirectTo)}`, {
       method: 'POST',
       body: { email: email.trim(), password }
     }, false);
@@ -101,6 +102,28 @@
       return { needsConfirm: false, user: data.user };
     }
     return { needsConfirm: true, user: data?.user || null };
+  }
+
+  async function consumeAuthRedirectFromHash() {
+    const hash = window.location.hash || '';
+    if (!hash.includes('access_token=')) return false;
+    try {
+      const params = new URLSearchParams(hash.slice(1));
+      const accessToken = params.get('access_token');
+      const refreshToken = params.get('refresh_token');
+      if (!accessToken) return false;
+
+      const user = await apiRequest('/auth/v1/user', {
+        headers: { Authorization: `Bearer ${accessToken}` }
+      }, false);
+      if (user && user.id) {
+        saveSession({ access_token: accessToken, refresh_token: refreshToken || '', user });
+        history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+        Aqua.Utils.showToast(`Xác nhận email & đăng nhập Cloud thành công (${user.email})!`);
+        return true;
+      }
+    } catch {}
+    return false;
   }
 
   async function signIn(email, password) {
@@ -250,6 +273,7 @@
     signUp,
     signIn,
     signOut,
+    consumeAuthRedirectFromHash,
     fetchMyTanks,
     saveTankToCloud,
     loadTankFromCloud,
