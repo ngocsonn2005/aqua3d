@@ -70,6 +70,7 @@
       Aqua.SceneBuilder.initScene();
       Aqua.Bindings.bindUIEvents();
       if (Aqua.LifeCycle?.loadStartupSlot) Aqua.LifeCycle.loadStartupSlot();
+      if (Aqua.Cloud?.loadSharedFromUrlIfAny) Aqua.Cloud.loadSharedFromUrlIfAny();
       animate();
 
       document.addEventListener('visibilitychange', () => {

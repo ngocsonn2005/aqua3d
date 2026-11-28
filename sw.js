@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aquarium-pro-3d-v3.8';
+const CACHE_NAME = 'aquarium-pro-3d-v3.9';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -19,6 +19,7 @@ const CORE_ASSETS = [
   './src/js/core/state.js',
   './src/js/core/events.js',
   './src/js/core/audio.js',
+  './src/js/core/cloud.js',
   './src/js/three/textures.js',
   './src/js/three/fishGeometry.js',
   './src/js/three/roomScene.js',
@@ -34,6 +35,7 @@ const CORE_ASSETS = [
   './src/js/simulation/achievements.js',
   './src/js/ui/chart.js',
   './src/js/ui/shopModal.js',
+  './src/js/ui/cloudModal.js',
   './src/js/ui/panelRenderer.js',
   './src/js/ui/bindings.js',
   './src/js/main.js'

@@ -37,6 +37,7 @@
   <script defer src="src/js/core/state.js"></script>
   <script defer src="src/js/core/events.js"></script>
   <script defer src="src/js/core/audio.js"></script>
+  <script defer src="src/js/core/cloud.js"></script>
   <script defer src="src/js/three/textures.js"></script>
   <script defer src="src/js/three/fishGeometry.js"></script>
   <script defer src="src/js/three/roomScene.js"></script>
@@ -52,6 +53,7 @@
   <script defer src="src/js/simulation/achievements.js"></script>
   <script defer src="src/js/ui/chart.js"></script>
   <script defer src="src/js/ui/shopModal.js"></script>
+  <script defer src="src/js/ui/cloudModal.js"></script>
   <script defer src="src/js/ui/panelRenderer.js"></script>
   <script defer src="src/js/ui/bindings.js"></script>
   <script defer src="src/js/main.js"></script>
@@ -186,6 +188,10 @@
 
         <button id="btn-help-modal" type="button" class="btn btn--secondary btn--icon surface-panel font-bold text-sky-300 hud-desktop-only" title="Hướng dẫn nhanh &amp; Phím tắt (?)" aria-label="Hướng dẫn nhanh">
           ?
+        </button>
+
+        <button id="btn-cloud-modal" type="button" class="btn btn--secondary surface-panel hud-desktop-only" title="Cloud Sync &amp; Kho bể cộng đồng">
+          <span>☁ Cloud</span>
         </button>
 
         <button id="btn-install-pwa" type="button" class="btn btn--secondary surface-panel is-hidden" title="Cài đặt ứng dụng Aquarium Pro 3D" aria-label="Cài ứng dụng">
@@ -919,6 +925,7 @@
 
             <div class="surface-card panel-section">
               <div class="section-heading"><span>Chia sẻ &amp; Sao lưu Bố cục</span></div>
+              <button id="btn-open-cloud-setup" type="button" class="btn btn--primary btn--sm w-full">☁ Cloud Sync &amp; Cộng đồng</button>
               <div class="grid grid-cols-2 gap-2">
                 <button id="btn-copy-share-code" type="button" class="btn btn--primary btn--sm">Sao chép mã bể</button>
                 <button id="btn-toggle-paste-code" type="button" class="btn btn--secondary btn--sm">Dán mã bể</button>
@@ -1058,6 +1065,7 @@
 
   <!-- Mobile Extra Tools Menu (opens above bottom dock) -->
   <div id="mobile-more-popover" class="is-hidden surface-panel" role="menu" aria-label="Công cụ thêm">
+    <button data-more-action="cloud" type="button" class="btn btn--primary btn--sm w-full justify-start">☁ Cloud &amp; Cộng đồng</button>
     <button data-more-action="life" type="button" class="btn btn--secondary btn--sm w-full justify-start">🥚 Vòng đời &amp; Lưu hồ</button>
     <button data-more-action="telemetry" type="button" class="btn btn--secondary btn--sm w-full justify-start">📊 Ẩn/Hiện chỉ số nước</button>
     <button data-more-action="sleep" type="button" class="btn btn--secondary btn--sm w-full justify-start">🌙 Hẹn giờ ngủ 30p</button>
@@ -1083,6 +1091,8 @@
   </div>
 
   <div id="shop-modal" class="is-hidden" role="dialog" aria-modal="true" aria-labelledby="shop-modal-title"></div>
+
+  <div id="cloud-modal" class="is-hidden" role="dialog" aria-modal="true" aria-labelledby="cloud-modal-title"></div>
 
   <div id="help-modal" class="is-hidden" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
     <div class="shop-dialog surface-panel max-w-xl">

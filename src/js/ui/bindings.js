@@ -36,6 +36,7 @@
     populateSpeciesDropdown();
     populateSetupCatalogDropdown();
     Aqua.ShopModal.bindEvents();
+    if (Aqua.CloudModal) Aqua.CloudModal.bindEvents();
     Aqua.Economy.syncCoinsUI();
     Aqua.LifeCycle.syncLifeCardUI();
     Aqua.AutoCare.syncUI();
@@ -46,6 +47,9 @@
     document.getElementById('toggle-auto-equip')?.addEventListener('click', () => Aqua.AutoCare.toggle(true));
     document.getElementById('btn-audio-toggle')?.addEventListener('click', () => Aqua.Audio?.toggle());
     document.getElementById('btn-music-toggle')?.addEventListener('click', () => Aqua.Audio?.toggleMusic());
+
+    document.getElementById('btn-cloud-modal')?.addEventListener('click', () => Aqua.CloudModal?.open('cloud'));
+    document.getElementById('btn-open-cloud-setup')?.addEventListener('click', () => Aqua.CloudModal?.open('cloud'));
 
     // Multi-slot save & JSON Export/Import
     document.querySelectorAll('[data-save-slot]').forEach((btn) => {
@@ -175,7 +179,9 @@
       btn.addEventListener('click', () => {
         const act = btn.dataset.moreAction;
         closeMobileMore();
-        if (act === 'life') {
+        if (act === 'cloud') {
+          Aqua.CloudModal?.open('cloud');
+        } else if (act === 'life') {
           if (sim.lifeCollapsed && sim.panelOpen && Aqua.State.isMobileDevice) setPanelOpen(false);
           sim.lifeCollapsed = !sim.lifeCollapsed;
           syncLifeCardCollapsedUI();
@@ -1156,6 +1162,7 @@
       if (e.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
       if (e.key === 'Escape') {
         if (helpModal && !helpModal.classList.contains('is-hidden')) helpModal.classList.add('is-hidden');
+        else if (Aqua.CloudModal?.isOpen?.()) Aqua.CloudModal.close();
         else if (Aqua.ShopModal.isOpen()) Aqua.ShopModal.close();
         else if (sim.showcaseMode) Aqua.Ecosystem.setShowcaseMode(false);
         else if (sim.careTool && sim.careTool !== 'none') Aqua.Aquascape.setCareTool('none', true);

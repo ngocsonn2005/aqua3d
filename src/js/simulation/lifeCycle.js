@@ -502,6 +502,8 @@
     loadStartupSlot,
     resetCurrentSlot,
     setSaveSlot,
+    buildSavePayload,
+    applyLoadedPayload,
     exportJSON,
     importJSON,
     exportShareCode,

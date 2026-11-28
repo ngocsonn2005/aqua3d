@@ -402,8 +402,9 @@
   display: none;
 }
 
-/* Shop & Help Modals */
+/* Shop, Cloud & Help Modals */
 #shop-modal,
+#cloud-modal,
 #help-modal {
   position: fixed;
   inset: 0;
@@ -470,7 +471,8 @@ body.zen-mode #life-card,
 body.zen-mode #pro-panel,
 body.zen-mode #fish-profile-card,
 body.zen-mode #alert-popover,
-body.zen-mode #shop-modal {
+body.zen-mode #shop-modal,
+body.zen-mode #cloud-modal {
   opacity: 0;
   pointer-events: none !important;
   transform: translateY(-8px);
