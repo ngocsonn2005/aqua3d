@@ -19,16 +19,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 
-  <!-- Tailwind Utilities + Design System Styles -->
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <!-- Tailwind Utilities + Design System Styles (cached locally for offline PWA) -->
+  <script src="assets/vendor/tailwindcss.js"></script>
   <link rel="stylesheet" href="src/styles/tokens.css">
   <link rel="stylesheet" href="src/styles/base.css">
   <link rel="stylesheet" href="src/styles/components.css">
   <link rel="stylesheet" href="src/styles/layout.css">
 
-  <!-- Three.js r128 & OrbitControls -->
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <!-- Three.js r128 & OrbitControls (cached locally for 100% offline 3D rendering) -->
+  <script defer src="assets/vendor/three.min.js"></script>
+  <script defer src="assets/vendor/OrbitControls.js"></script>
 
   <!-- Application Modules (ordered dependency chain) -->
   <script defer src="src/js/config/tankConfig.js"></script>
@@ -610,6 +610,9 @@
                 <button id="toggle-auto-daynight" type="button" class="btn btn--secondary btn--sm w-full" aria-pressed="false">
                   Chu kỳ Ngày/Đêm: TẮT
                 </button>
+                <button id="toggle-realtime-light" type="button" class="btn btn--secondary btn--sm w-full" aria-pressed="false">
+                  Theo giờ thực tế: TẮT
+                </button>
               </div>
               <div class="surface-divider"></div>
               <div class="space-y-2">
@@ -1077,9 +1080,17 @@
     </div>
   </div>
 
-  <div id="setup-mode-banner" class="is-hidden surface-panel" role="status">
+  <div id="setup-mode-banner" class="is-hidden surface-panel flex-wrap justify-center" role="status">
     <span class="status-dot text-sky-400"></span>
-    <span>Chế độ Setup 3D: Nhấn &amp; kéo vật thể trong bể để di chuyển vị trí</span>
+    <span id="setup-quick-name" class="truncate max-w-[110px] sm:max-w-[170px]">Setup 3D</span>
+    <div id="setup-quick-controls" class="flex items-center gap-1">
+      <button data-quick-setup="rot-left" type="button" class="btn btn--secondary btn--sm" title="Xoay trái 15°">↺</button>
+      <button data-quick-setup="rot-right" type="button" class="btn btn--secondary btn--sm" title="Xoay phải 15°">↻</button>
+      <button data-quick-setup="scale-down" type="button" class="btn btn--secondary btn--sm setup-quick-prop-only" title="Thu nhỏ">−</button>
+      <button data-quick-setup="scale-up" type="button" class="btn btn--secondary btn--sm setup-quick-prop-only" title="Phóng to">+</button>
+      <button data-quick-setup="dup" type="button" class="btn btn--secondary btn--sm setup-quick-prop-only" title="Nhân bản">❐</button>
+      <button data-quick-setup="del" type="button" class="btn btn--danger btn--sm setup-quick-prop-only" title="Xóa vật thể">✕</button>
+    </div>
     <button id="btn-exit-setup-banner" type="button" class="btn btn--primary btn--sm">Xong</button>
   </div>
 

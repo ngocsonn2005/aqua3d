@@ -30,9 +30,23 @@
     }
   }
 
+  function syncAutoLightCycle() {
+    const { sim } = Aqua.State;
+    if (!Aqua.PanelUI || (!sim.equip.realTimeLight && !sim.equip.autoDayNight)) return;
+    const hr = sim.equip.realTimeLight
+      ? (new Date().getHours() + new Date().getMinutes() / 60)
+      : (sim.simMinutes / 60);
+    const desiredLight = (hr >= 6 && hr < 17) ? 'day' : (hr >= 17 && hr < 19) ? 'sunset' : 'night';
+    if (sim.equip.lightMode !== desiredLight) {
+      sim.equip.tankLightOn = true;
+      Aqua.PanelUI.applyLightMode(desiredLight, false);
+    }
+  }
+
   function updateEcosystemSimulation(realDt) {
     const { TANK } = Aqua.Config;
     const { sim, runtime, addLog } = Aqua.State;
+    if (sim.equip.realTimeLight) syncAutoLightCycle();
     if (sim.speed === 0) return;
 
     const simDt = realDt * sim.speed * 0.25;
@@ -42,15 +56,7 @@
       sim.day += 1;
     }
 
-    // Automatic Day-Night Light Cycle synced to simulation clock
-    if (sim.equip.autoDayNight && Aqua.PanelUI) {
-      const hr = sim.simMinutes / 60;
-      const desiredLight = (hr >= 6 && hr < 17) ? 'day' : (hr >= 17 && hr < 19) ? 'sunset' : 'night';
-      if (sim.equip.lightMode !== desiredLight) {
-        sim.equip.tankLightOn = true;
-        Aqua.PanelUI.applyLightMode(desiredLight, false);
-      }
-    }
+    syncAutoLightCycle();
 
     const aliveFishes = runtime.fishes.filter((f) => !f.dead);
     const deadCount = runtime.fishes.length - aliveFishes.length;

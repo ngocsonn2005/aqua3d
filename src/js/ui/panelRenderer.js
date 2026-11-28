@@ -481,6 +481,12 @@
       autoDnBtn.classList.toggle('is-active', !!sim.equip.autoDayNight);
       autoDnBtn.setAttribute('aria-pressed', String(!!sim.equip.autoDayNight));
     }
+    const rtBtn = document.getElementById('toggle-realtime-light');
+    if (rtBtn) {
+      rtBtn.textContent = sim.equip.realTimeLight ? 'Theo giờ thực tế: BẬT' : 'Theo giờ thực tế: TẮT';
+      rtBtn.classList.toggle('is-active', !!sim.equip.realTimeLight);
+      rtBtn.setAttribute('aria-pressed', String(!!sim.equip.realTimeLight));
+    }
     document.querySelectorAll('[data-light-color]').forEach((b) => {
       b.classList.toggle('is-active', b.dataset.lightColor === sim.equip.lightColorMode);
     });

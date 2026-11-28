@@ -1115,6 +1115,7 @@
     }
 
     updateSelectionGizmo();
+    syncSelectedInspector();
 
     const banner = document.getElementById('setup-mode-banner');
     if (banner) banner.classList.toggle('is-hidden', !sim.setupMode);
@@ -1144,6 +1145,14 @@
   function syncSelectedInspector() {
     const { runtime } = Aqua.State;
     const sel = runtime.selectedSetupItem;
+    const quickNameEl = document.getElementById('setup-quick-name');
+    const quickControlsEl = document.getElementById('setup-quick-controls');
+    if (quickNameEl) quickNameEl.textContent = sel ? sel.name : 'Chạm vật để sửa';
+    if (quickControlsEl) quickControlsEl.classList.toggle('is-hidden', !sel);
+    document.querySelectorAll('.setup-quick-prop-only').forEach((btn) => {
+      btn.classList.toggle('is-hidden', !sel || sel.category !== 'prop');
+    });
+
     const emptyEl = document.getElementById('setup-inspector-empty');
     const bodyEl = document.getElementById('setup-inspector-body');
     if (!emptyEl || !bodyEl) return;

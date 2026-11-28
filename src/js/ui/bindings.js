@@ -309,8 +309,24 @@
 
     document.getElementById('toggle-auto-daynight')?.addEventListener('click', () => {
       sim.equip.autoDayNight = !sim.equip.autoDayNight;
+      if (sim.equip.autoDayNight) sim.equip.realTimeLight = false;
       addLog(sim.equip.autoDayNight ? 'Đã bật chu kỳ Ngày/Đêm tự động theo giờ hồ.' : 'Đã tắt chu kỳ Ngày/Đêm tự động.', 'info');
       showToast(sim.equip.autoDayNight ? 'Chu kỳ Ngày/Đêm: BẬT' : 'Chu kỳ Ngày/Đêm: TẮT');
+      Aqua.PanelUI.syncAllUI();
+    });
+
+    document.getElementById('toggle-realtime-light')?.addEventListener('click', () => {
+      sim.equip.realTimeLight = !sim.equip.realTimeLight;
+      if (sim.equip.realTimeLight) {
+        sim.equip.autoDayNight = false;
+        const now = new Date();
+        const hr = now.getHours() + now.getMinutes() / 60;
+        const mode = (hr >= 6 && hr < 17) ? 'day' : (hr >= 17 && hr < 19) ? 'sunset' : 'night';
+        sim.equip.tankLightOn = true;
+        Aqua.PanelUI.applyLightMode(mode, false);
+      }
+      addLog(sim.equip.realTimeLight ? 'Bật đồng bộ ánh sáng bể theo giờ thực tế.' : 'Đã tắt đồng bộ giờ thực tế.', 'info');
+      showToast(sim.equip.realTimeLight ? 'Đèn bể đồng bộ giờ thực tế: BẬT' : 'Đồng bộ giờ thực tế: TẮT');
       Aqua.PanelUI.syncAllUI();
     });
 
@@ -682,6 +698,31 @@
     });
     document.getElementById('btn-exit-setup-banner')?.addEventListener('click', () => {
       Aqua.Aquascape.setSetupMode(false, true);
+    });
+
+    document.querySelectorAll('[data-quick-setup]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sel = runtime.selectedSetupItem;
+        const act = btn.dataset.quickSetup;
+        if (!sel) return;
+        if (act === 'rot-left') {
+          Aqua.Aquascape.updateItemTransform(sel, { rotY: (sel.data.rotY || 0) - Math.PI / 12 }, true);
+          Aqua.Aquascape.syncSelectedInspector();
+        } else if (act === 'rot-right') {
+          Aqua.Aquascape.updateItemTransform(sel, { rotY: (sel.data.rotY || 0) + Math.PI / 12 }, true);
+          Aqua.Aquascape.syncSelectedInspector();
+        } else if (act === 'scale-down' && sel.category === 'prop') {
+          Aqua.Aquascape.updateItemTransform(sel, { scale: Math.max(0.4, (sel.data.scale || 1) - 0.1) }, false);
+          Aqua.Aquascape.syncSelectedInspector();
+        } else if (act === 'scale-up' && sel.category === 'prop') {
+          Aqua.Aquascape.updateItemTransform(sel, { scale: Math.min(3.2, (sel.data.scale || 1) + 0.1) }, false);
+          Aqua.Aquascape.syncSelectedInspector();
+        } else if (act === 'dup') {
+          document.getElementById('btn-dup-prop')?.click();
+        } else if (act === 'del') {
+          document.getElementById('btn-del-selected')?.click();
+        }
+      });
     });
 
     document.querySelectorAll('[data-preset]').forEach((btn) => {

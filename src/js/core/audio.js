@@ -372,6 +372,18 @@
     return musicEnabled;
   }
 
+  function suspendForBackground() {
+    if (ctx && ctx.state === 'running') {
+      ctx.suspend().catch(() => {});
+    }
+  }
+
+  function resumeFromBackground() {
+    if ((sfxEnabled || musicEnabled) && ctx && ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+  }
+
   Aqua.Audio = {
     step,
     toggle,
@@ -379,6 +391,8 @@
     syncUI,
     isEnabled,
     isMusicEnabled,
+    suspendForBackground,
+    resumeFromBackground,
     playBubblePop,
     playSplash,
     playGlassTap,

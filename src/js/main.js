@@ -4,8 +4,15 @@
 (function (Aqua) {
   'use strict';
 
+  let rafId = null;
+  let isPageHidden = false;
+
   function animate() {
-    requestAnimationFrame(animate);
+    if (isPageHidden) {
+      rafId = null;
+      return;
+    }
+    rafId = requestAnimationFrame(animate);
     const { sim, runtime } = Aqua.State;
     const dt = Math.min(runtime.clock.getDelta(), 0.05);
     const elapsed = runtime.clock.getElapsedTime();
@@ -41,6 +48,27 @@
       Aqua.SceneBuilder.initScene();
       Aqua.Bindings.bindUIEvents();
       animate();
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          isPageHidden = true;
+          if (rafId !== null) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+          if (Aqua.LifeCycle?.save) Aqua.LifeCycle.save(true);
+          Aqua.Audio?.suspendForBackground?.();
+        } else {
+          isPageHidden = false;
+          if (Aqua.State.runtime?.clock) Aqua.State.runtime.clock.getDelta();
+          Aqua.Audio?.resumeFromBackground?.();
+          if (rafId === null) animate();
+        }
+      });
+
+      window.addEventListener('pagehide', () => {
+        if (Aqua.LifeCycle?.save) Aqua.LifeCycle.save(true);
+      });
       if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
         const showUpdateBanner = () => {
           const banner = document.getElementById('pwa-update-banner');

@@ -41,6 +41,7 @@
       co2On: true,
       tankLightOn: true,
       autoDayNight: false,
+      realTimeLight: false,
       lightMode: 'day',
       lightColorMode: 'natural',
       lightCustomColor: '#e6fbff',
